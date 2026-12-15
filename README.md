@@ -25,7 +25,7 @@ No sign-up, no server, no tracking. Everything is saved in your browser's `local
 - Zustand with `persist` (localStorage)
 - dnd-kit (multi-container sortable, keyboard sensor, screen-reader announcements)
 - Hand-rolled, responsive SVG charts with hover/focus tooltips and a table view for each
-- GitHub Actions → GitHub Pages
+- GitHub Pages, served from the `gh-pages` branch
 
 ## Accessibility and polish
 
@@ -42,3 +42,13 @@ npm run dev
 ```
 
 `npm run build` type-checks and builds to `dist/`. Add `?demo` to the URL to start with fictional sample data. All brands, people and amounts in the sample data are made up.
+
+## Deploy
+
+GitHub Pages serves the `gh-pages` branch, which holds only the built `dist/` output. To publish a new version:
+
+```bash
+npm run deploy
+```
+
+This builds the app and force-pushes `dist/` to `gh-pages` using your usual git credentials. Vite's `base` is `/payout-invoices/` to match the Pages URL.
