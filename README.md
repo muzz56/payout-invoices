@@ -4,7 +4,7 @@
 
 **Live app: https://muzz56.github.io/payout-invoices/** · [Open with sample data](https://muzz56.github.io/payout-invoices/?demo)
 
-![Payout dashboard: earned vs. outstanding, invoiced by month, revenue by brand and average days to pay](docs/dashboard.png)
+![Payout dashboard: earned vs. outstanding, invoiced by month, revenue by brand and average days to pay](docs/dashboard.jpg)
 
 Data stays in your browser. Built with AI-assisted engineering (Claude Code).
 
