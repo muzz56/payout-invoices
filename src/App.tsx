@@ -96,7 +96,7 @@ export default function App() {
                       active ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
                     }`}
                   >
-                    <Icon name={n.icon} className={`size-4 ${active ? 'text-brand' : ''}`} />
+                    <Icon name={n.icon} className={`size-4 ${active ? 'text-brand-strong' : ''}`} />
                     {n.label}
                     {badge(n.href)}
                   </a>
@@ -195,7 +195,7 @@ export default function App() {
                   aria-current={active ? 'page' : undefined}
                   className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-ink' : 'text-ink-3'}`}
                 >
-                  <Icon name={n.icon} className={`size-5 ${active ? 'text-brand' : ''}`} />
+                  <Icon name={n.icon} className={`size-5 ${active ? 'text-brand-strong' : ''}`} />
                   {n.short}
                   {n.href === '#/invoices' && counts.overdue > 0 && (
                     <span className="num absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-surface">

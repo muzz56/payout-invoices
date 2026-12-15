@@ -415,7 +415,7 @@ function Welcome() {
             ['Get paid on time', 'See what’s late and by how much, and copy a polite follow-up email when a brand goes quiet.'],
           ].map(([t, d], i) => (
             <li key={t} className="grid grid-cols-[2.5rem_1fr] gap-x-2">
-              <span className="font-display num pt-0.5 text-[15px] text-brand">0{i + 1}</span>
+              <span className="font-display num pt-0.5 text-[15px] text-brand-strong">0{i + 1}</span>
               <div>
                 <p className="font-semibold text-ink">{t}</p>
                 <p className="mt-1 max-w-[56ch] text-[14px] leading-[22px] text-ink-2">{d}</p>
@@ -444,27 +444,27 @@ function Welcome() {
             </div>
           </div>
         </div>
-        <div className="relative -mt-6 ml-10 rotate-[1.5deg] rounded-[6px] border border-[#e2dacb] bg-white p-5 text-[#1d1a16] shadow-lift sm:ml-16">
+        <div className="relative -mt-6 ml-10 rotate-[1.5deg] rounded-[6px] border border-[#e3dac9] bg-white p-5 text-[#17140f] shadow-lift sm:ml-16">
           <div className="flex items-start justify-between">
             <span className="font-display text-[20px] font-semibold tracking-[-0.02em]">Invoice</span>
-            <span className="num text-[11px] text-[#5e564b]">RMT-2026-019</span>
+            <span className="num text-[11px] text-[#5a5244]">RMT-2026-019</span>
           </div>
           <div className="mt-4 space-y-1.5 text-[12px]">
-            <div className="flex justify-between border-b border-[#ece6da] pb-1.5">
+            <div className="flex justify-between border-b border-[#ece5d6] pb-1.5">
               <span>YouTube integration</span>
               <span className="num">$2,200.00</span>
             </div>
-            <div className="flex justify-between border-b border-[#ece6da] pb-1.5">
+            <div className="flex justify-between border-b border-[#ece5d6] pb-1.5">
               <span>TikTok 60s video</span>
               <span className="num">$1,800.00</span>
             </div>
-            <div className="flex justify-between border-b border-[#ece6da] pb-1.5">
+            <div className="flex justify-between border-b border-[#ece5d6] pb-1.5">
               <span>Exclusivity, 30 days</span>
               <span className="num">$700.00</span>
             </div>
           </div>
           <div className="mt-3 flex items-baseline justify-between">
-            <span className="text-[11px] tracking-[0.04em] text-[#5e564b] uppercase">Total due · Net 30</span>
+            <span className="text-[11px] tracking-[0.04em] text-[#5a5244] uppercase">Total due · Net 30</span>
             <span className="font-display num text-[18px] font-semibold">$4,700.00</span>
           </div>
         </div>

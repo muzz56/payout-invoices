@@ -118,7 +118,7 @@ export default function Invoices() {
               ['Paid', 'Record the date the money landed. Your days-to-pay average updates.'],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-3 rounded-[10px] border border-line bg-paper p-3">
-                <span className="num font-display text-[15px] font-semibold text-brand">0{i + 1}</span>
+                <span className="num font-display text-[15px] font-semibold text-brand-strong">0{i + 1}</span>
                 <span>
                   <span className="font-semibold text-ink">{t}.</span> <span className="text-ink-2">{d}</span>
                 </span>

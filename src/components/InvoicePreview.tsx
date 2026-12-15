@@ -7,11 +7,11 @@ import { formatDate, money, pct } from '../lib/format';
  * rather than theme tokens, and is sized to a US Letter page (8.5 × 11 in).
  */
 const C = {
-  ink: '#1d1a16',
-  ink2: '#5e564b',
-  ink3: '#72685b',
-  line: '#e2dacb',
-  brand: '#c4471a',
+  ink: '#17140f',
+  ink2: '#5a5244',
+  ink3: '#6e6555',
+  line: '#e3dac9',
+  brand: '#f2a900',
   success: '#276c43',
 };
 

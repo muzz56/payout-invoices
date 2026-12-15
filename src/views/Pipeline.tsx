@@ -324,7 +324,7 @@ function Column({
       role="listitem"
       aria-labelledby={headingId}
       className={`flex min-h-72 snap-start flex-col rounded-[14px] border transition-colors duration-150 ${
-        isOver ? 'border-brand/50 bg-brand-soft/50' : 'border-transparent bg-surface-2/70'
+        isOver ? 'border-brand-strong/40 bg-brand-soft/60' : 'border-transparent bg-surface-2/70'
       }`}
     >
       <header className="px-3 pt-3 pb-2">
@@ -362,7 +362,7 @@ function Column({
           {!ids.length && (
             <li
               className={`grid flex-1 place-items-center rounded-[10px] border border-dashed p-4 text-center text-[13px] leading-5 transition-colors ${
-                dragging ? 'border-brand/50 text-ink-2' : 'border-line-strong text-ink-3'
+                dragging ? 'border-brand-strong/60 text-ink-2' : 'border-line-strong text-ink-3'
               }`}
             >
               {dragging ? 'Drop here' : STAGE_HINT[stage]}
@@ -398,7 +398,7 @@ function SortableCard({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`cursor-grab active:cursor-grabbing ${isDragging ? 'rounded-[10px] outline-2 -outline-offset-2 outline-brand/40 outline-dashed [&>*]:invisible' : ''}`}
+      className={`cursor-grab active:cursor-grabbing ${isDragging ? 'rounded-[10px] outline-2 -outline-offset-2 outline-brand-strong/50 outline-dashed [&>*]:invisible' : ''}`}
       {...pointerListeners}
     >
       <CardBody

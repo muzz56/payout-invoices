@@ -21,7 +21,7 @@ No sign-up, no server, no tracking. Everything is saved in your browser's `local
 
 ## Design
 
-Payout has its own identity rather than a stock dashboard look: a warm paper palette with a terracotta accent, Fraunces for headings and figures, Instrument Sans for the interface, and a pie-slice logo mark. Light and dark themes are each designed and checked for WCAG AA contrast. The full critique, tokens and decisions are in [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md).
+Payout has its own identity rather than a stock dashboard look: ink black on cream paper with a marigold accent and an espresso-brown dark mode, Fraunces for headings and figures, Instrument Sans for the interface, and a pie-slice logo mark. Light and dark themes are each designed and checked for WCAG AA contrast. The full critique, tokens and decisions are in [docs/DESIGN-NOTES.md](docs/DESIGN-NOTES.md).
 
 | Before | After |
 | --- | --- |

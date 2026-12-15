@@ -7,53 +7,55 @@
    inversion. See docs/DESIGN-NOTES.md for contrast and chart checks.
    ------------------------------------------------------------------ */
 :root {
-  --paper: #f5f1e8;
-  --surface: #fffdf9;
-  --surface-2: #efe9dd;
-  --line: #e2dacb;
-  --line-strong: #cfc5b3;
-  --ink: #1d1a16;
-  --ink-2: #5e564b;
-  --ink-3: #72685b;
-  --brand: #c4471a;
-  --brand-hover: #a93b13;
-  --brand-ink: #ffffff;
-  --brand-soft: #f9e3d7;
+  --paper: #f6f1e7;
+  --surface: #fffcf5;
+  --surface-2: #eee7d8;
+  --line: #e3dac9;
+  --line-strong: #cdc1ab;
+  --ink: #17140f;
+  --ink-2: #5a5244;
+  --ink-3: #6e6555;
+  --brand: #f2a900;
+  --brand-hover: #dd9a00;
+  --brand-ink: #17140f;
+  --brand-soft: #fbecc4;
+  --brand-strong: #8a5a00;
   --success: #276c43;
   --success-soft: #ddefe3;
-  --warning: #8f5206;
-  --warning-soft: #f8ebd3;
+  --warning: #a2480c;
+  --warning-soft: #f9e2d0;
   --danger: #b3261e;
   --danger-soft: #f8dedb;
   --info: #2d6a9f;
   --info-soft: #dce9f5;
   --chart-paid: #008f80;
   --chart-owed: #d9622b;
-  --shadow-color: 29 26 22;
+  --shadow-color: 38 28 12;
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
-  --paper: #13110e;
-  --surface: #1c1915;
-  --surface-2: #26221c;
-  --line: #332e26;
-  --line-strong: #4a4337;
-  --ink: #f2ece2;
-  --ink-2: #b9af9f;
-  --ink-3: #958b7c;
-  --brand: #f07a45;
-  --brand-hover: #f48d5e;
-  --brand-ink: #1a0f07;
-  --brand-soft: #3a2117;
+  --paper: #15100b;
+  --surface: #1e1812;
+  --surface-2: #29211a;
+  --line: #382d22;
+  --line-strong: #504131;
+  --ink: #f4ede0;
+  --ink-2: #c3b6a3;
+  --ink-3: #9d907d;
+  --brand: #f5b52a;
+  --brand-hover: #f8c451;
+  --brand-ink: #1a1206;
+  --brand-soft: #3a2c0e;
+  --brand-strong: #f5b52a;
   --success: #6bc48f;
-  --success-soft: #1c3326;
-  --warning: #e5a84b;
-  --warning-soft: #3a2c14;
+  --success-soft: #1d3122;
+  --warning: #f0955a;
+  --warning-soft: #3d2414;
   --danger: #f2867c;
-  --danger-soft: #3d1c19;
+  --danger-soft: #3e1c18;
   --info: #7eb3e6;
-  --info-soft: #1a2b3b;
+  --info-soft: #1b2a36;
   --chart-paid: #14ab9b;
   --chart-owed: #e56a35;
   --shadow-color: 0 0 0;
@@ -77,6 +79,7 @@
   --color-brand-hover: var(--brand-hover);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-strong: var(--brand-strong);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
@@ -147,7 +150,7 @@
     color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--brand);
+    outline: 2px solid var(--brand-strong);
     outline-offset: 2px;
   }
   input,
@@ -190,7 +193,7 @@
 
 /* ---------- controls ---------- */
 @utility field {
-  @apply block min-h-10 w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)] focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2;
+  @apply block min-h-10 w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3 focus:border-brand-strong focus:shadow-[0_0_0_3px_var(--brand-soft)] focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2;
 }
 @utility label {
   @apply mb-1.5 block text-[13px] font-medium text-ink-2;
@@ -199,7 +202,7 @@
   @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[6px] px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,border-color,color,translate] duration-150 select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9;
 }
 @utility btn-primary {
-  @apply btn bg-brand text-brand-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.15)] hover:bg-brand-hover;
+  @apply btn bg-brand text-brand-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.18),0_1px_2px_rgb(var(--shadow-color)/0.12)] hover:bg-brand-hover;
 }
 @utility btn-secondary {
   @apply btn border border-line-strong bg-surface text-ink shadow-card hover:border-ink-3 hover:bg-surface-2;

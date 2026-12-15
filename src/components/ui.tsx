@@ -429,7 +429,7 @@ export function Menu({ label, sections }: { label: string; sections: { title?: s
                 >
                   {it.icon ? <Icon name={it.icon} className="size-4 text-ink-3" /> : <span className="size-4" />}
                   <span className="flex-1">{it.label}</span>
-                  {it.current && <Icon name="check" className="size-4 text-brand" />}
+                  {it.current && <Icon name="check" className="size-4 text-brand-strong" />}
                 </button>
               ))}
             </div>
