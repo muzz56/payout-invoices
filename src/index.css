@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --color-ink-950: #08071a;
+  --color-ink-900: #0e0c26;
+  --color-ink-850: #141136;
+  --color-ink-800: #1b1745;
+  --color-ink-700: #2a2563;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ink-950 text-indigo-50 antialiased;
+    min-width: 320px;
+    background-image:
+      radial-gradient(60rem 30rem at 10% -10%, rgb(79 70 229 / 0.22), transparent 60%),
+      radial-gradient(50rem 30rem at 110% 0%, rgb(139 92 246 / 0.14), transparent 60%);
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-300);
+    outline-offset: 2px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-white/10 bg-ink-900/80 px-3 py-2 text-sm text-indigo-50 placeholder:text-indigo-300/40 transition-colors hover:border-white/20 focus:border-indigo-400 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-indigo-400/40;
+}
+@utility label {
+  @apply mb-1 block text-xs font-medium tracking-wide text-indigo-200/80;
+}
+@utility card {
+  @apply rounded-2xl border border-white/10 bg-ink-900/70 shadow-xl shadow-black/20 backdrop-blur;
+}
+@utility btn {
+  @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-indigo-500 text-white shadow-lg shadow-indigo-900/40 hover:bg-indigo-400;
+}
+@utility btn-ghost {
+  @apply btn border border-white/10 bg-white/5 text-indigo-100 hover:border-white/20 hover:bg-white/10;
+}
+@utility btn-danger {
+  @apply btn border border-rose-400/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20;
+}
+@utility btn-icon {
+  @apply inline-flex size-9 items-center justify-center rounded-lg text-indigo-200 transition-colors hover:bg-white/10 hover:text-white;
+}
+
+/* Users who ask for less motion get none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(8 7 26 / 0.7);
+  backdrop-filter: blur(4px);
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-pop-in {
+  animation: pop-in 180ms ease-out;
+}
+
+/* ---------- print: only the invoice paper, light ---------- */
+@page {
+  size: letter;
+  margin: 0.5in;
+}
+
+@media print {
+  html {
+    color-scheme: light;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .print-area {
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
