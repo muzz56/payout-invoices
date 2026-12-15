@@ -3,7 +3,7 @@ import type { Deal, Deliverable, Platform } from '../types';
 import { CURRENCIES, PLATFORMS, STAGES, STAGE_LABEL } from '../types';
 import { dealGross, dealNet } from '../lib/calc';
 import { money, uid } from '../lib/format';
-import { useStore } from '../store';
+import { selectData, useStore } from '../store';
 import { Dialog, Field, Icon, NumberInput, toast } from './ui';
 
 const USAGE_PRESETS = ['Organic only', 'Organic + brand reposts', 'Paid social whitelisting', 'Paid ads (all channels)', 'Perpetual / in-perpetuity'];
@@ -45,17 +45,20 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
   };
 
   const remove = () => {
-    if (!window.confirm(`Delete the ${draft.brand || 'untitled'} deal? Linked invoices are kept.`)) return;
+    const snapshot = selectData(useStore.getState());
     deleteDeal(draft.id);
-    toast('Deal deleted');
     onClose();
+    toast(`Deleted ${draft.brand || 'untitled deal'}. Its invoices were kept.`, {
+      action: { label: 'Undo', run: () => useStore.getState().replaceAll(snapshot) },
+    });
   };
 
   return (
     <Dialog
       open={!!deal}
       onClose={onClose}
-      title={exists ? `Edit deal: ${deal?.brand || 'Untitled'}` : 'New deal'}
+      title={exists ? deal?.brand || 'Untitled deal' : 'New deal'}
+      description={exists ? 'Changes save when you press Save.' : 'Only the brand is required. Fill in the rest as the deal firms up.'}
       wide
       footer={
         <>
@@ -64,7 +67,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
               <Icon name="trash" /> Delete
             </button>
           )}
-          <button type="button" className="btn-ghost" onClick={onClose}>
+          <button type="button" className="btn-secondary" onClick={onClose}>
             Cancel
           </button>
           <button type="submit" form="deal-form" className="btn-primary">
@@ -100,7 +103,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
               placeholder="e.g. Lumen Oat Co."
             />
             {error && (
-              <p id="deal-brand-error" className="mt-1 text-xs text-rose-300">
+              <p id="deal-brand-error" className="mt-1.5 flex items-center gap-1 text-[12px] font-medium text-danger">
                 {error}
               </p>
             )}
@@ -142,10 +145,10 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
         </fieldset>
 
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold text-white">Deliverables</legend>
+          <legend className="mb-3 text-[15px] font-semibold text-ink">Deliverables</legend>
           <ul className="space-y-3">
             {draft.deliverables.map((d, i) => (
-              <li key={d.id} className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-2 sm:grid-cols-[4.5rem_8.5rem_1fr_7.5rem_auto] sm:items-end sm:border-0 sm:bg-transparent sm:p-0">
+              <li key={d.id} className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-[10px] border border-line p-2.5 sm:grid-cols-[4.5rem_8.5rem_1fr_7.5rem_auto] sm:items-end sm:border-0 sm:p-0">
                 <Field label={`Qty #${i + 1}`}>
                   {(id) => <NumberInput id={id} value={d.qty} min={0} step={1} onChange={(n) => setItem(d.id, { qty: Math.round(n) })} />}
                 </Field>
@@ -166,7 +169,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
                 </Field>
                 <button
                   type="button"
-                  className="btn-icon self-end text-rose-300 hover:text-rose-200"
+                  className="btn-icon self-end text-ink-3 hover:bg-danger-soft hover:text-danger"
                   onClick={() => set('deliverables', draft.deliverables.filter((x) => x.id !== d.id))}
                   aria-label={`Remove deliverable ${i + 1}`}
                 >
@@ -177,7 +180,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
           </ul>
           <button
             type="button"
-            className="btn-ghost mt-3"
+            className="btn-secondary mt-3"
             onClick={() =>
               set('deliverables', [...draft.deliverables, { id: uid(), qty: 1, platform: 'Instagram', format: 'Reel', rate: 0 }])
             }
@@ -187,7 +190,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-3">
-          <legend className="mb-2 text-sm font-semibold text-white">Usage rights</legend>
+          <legend className="mb-3 text-[15px] font-semibold text-ink">Usage rights</legend>
           <Field label="Rights granted">
             {(id) => (
               <>
@@ -209,7 +212,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-3">
-          <legend className="mb-2 text-sm font-semibold text-white">Exclusivity</legend>
+          <legend className="mb-3 text-[15px] font-semibold text-ink">Exclusivity</legend>
           <Field label="Category">
             {(id) => <input id={id} className="field" value={draft.exclusivityCategory} onChange={(e) => set('exclusivityCategory', e.target.value)} placeholder="e.g. Plant-based snacks" />}
           </Field>
@@ -230,13 +233,15 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
           </Field>
         </div>
 
-        <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-xl bg-indigo-500/10 px-4 py-3 text-sm" aria-live="polite">
-          <span>
-            Deal value <strong className="tabular-nums text-white">{money(dealGross(draft), draft.currency)}</strong>
-          </span>
-          <span>
-            Your take-home <strong className="tabular-nums text-emerald-200">{money(dealNet(draft), draft.currency)}</strong>
-          </span>
+        <div className="grid grid-cols-2 gap-4 rounded-[10px] border border-line bg-paper px-4 py-3" aria-live="polite">
+          <p>
+            <span className="eyebrow block">Deal value</span>
+            <span className="font-display num mt-1 block text-[22px] font-medium tracking-[-0.02em] text-ink">{money(dealGross(draft), draft.currency)}</span>
+          </p>
+          <p>
+            <span className="eyebrow block">You keep{draft.agencyFeePct ? ` (after ${draft.agencyFeePct}%)` : ''}</span>
+            <span className="font-display num mt-1 block text-[22px] font-medium tracking-[-0.02em] text-success">{money(dealNet(draft), draft.currency)}</span>
+          </p>
         </div>
       </form>
     </Dialog>

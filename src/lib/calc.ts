@@ -82,6 +82,7 @@ export function blankInvoice(profile: Profile, number: string): Invoice {
     issueDate: todayISO(),
     terms: profile.defaultTerms,
     currency: profile.defaultCurrency,
+    poNumber: '',
     lineItems: [{ id: uid(), description: '', qty: 1, unitPrice: 0 }],
     taxLabel: profile.defaultTaxLabel,
     taxPct: profile.defaultTaxPct,

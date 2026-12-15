@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { useStore } from './store';
+import { initTheme } from './lib/theme';
+
+initTheme();
 
 // `?demo` opens straight into fictional sample data, without touching anyone's real data.
 if (new URLSearchParams(window.location.search).has('demo')) {

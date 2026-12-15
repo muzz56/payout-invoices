@@ -81,6 +81,7 @@ export function sanitizeInvoice(v: unknown): Invoice | null {
     issueDate,
     terms: oneOf<Terms>(Number(v.terms) as Terms, TERMS, 30),
     currency: oneOf<Currency>(v.currency, CURRENCIES, 'USD'),
+    poNumber: str(v.poNumber, 60),
     lineItems: (Array.isArray(v.lineItems) ? v.lineItems : [])
       .map(sanitizeLineItem)
       .filter((l): l is LineItem => !!l),
@@ -112,6 +113,8 @@ export function sanitizeProfile(v: unknown): Profile {
     defaultTaxLabel: str(v.defaultTaxLabel, 40) || 'Tax',
     defaultTaxPct: num(v.defaultTaxPct, 0, 100),
     paymentInstructions: str(v.paymentInstructions, 2000),
+    taxId: str(v.taxId, 60),
+    invoiceTerms: str(v.invoiceTerms, 2000) || DEFAULT_PROFILE.invoiceTerms,
     reportingCurrency: oneOf<Currency>(v.reportingCurrency, CURRENCIES, 'USD'),
     cadPerUsd: num(v.cadPerUsd, 0.01, 100) || 1.37,
   };
@@ -197,7 +200,7 @@ const DEAL_HEADER = [
 
 const INVOICE_HEADER = [
   'invoice_id', 'invoice_number', 'deal_id', 'status', 'bill_to_name', 'bill_to_email', 'bill_to_address',
-  'issue_date', 'terms_days', 'due_date', 'currency', 'tax_label', 'tax_pct', 'discount_type', 'discount_value',
+  'issue_date', 'terms_days', 'due_date', 'po_number', 'currency', 'tax_label', 'tax_pct', 'discount_type', 'discount_value',
   'sent_at', 'paid_at', 'notes', 'item_description', 'item_qty', 'item_unit_price', 'invoice_total',
 ];
 
@@ -234,7 +237,7 @@ export function invoicesCSV(invoices: Invoice[]) {
     for (const li of items) {
       rows.push([
         inv.id, inv.number, inv.dealId ?? '', inv.status, inv.billToName, inv.billToEmail, inv.billToAddress,
-        inv.issueDate, inv.terms, dueDate(inv), inv.currency, inv.taxLabel, inv.taxPct, inv.discountType,
+        inv.issueDate, inv.terms, dueDate(inv), inv.poNumber, inv.currency, inv.taxLabel, inv.taxPct, inv.discountType,
         inv.discountValue, inv.sentAt ?? '', inv.paidAt ?? '', inv.notes, li.description, li.qty, li.unitPrice, total,
       ]);
     }
@@ -260,7 +263,7 @@ export function parseImportCSV(text: string): CSVImport {
         inv = {
           id: r.invoice_id, number: r.invoice_number, dealId: r.deal_id, status: r.status,
           billToName: r.bill_to_name, billToEmail: r.bill_to_email, billToAddress: r.bill_to_address,
-          issueDate: r.issue_date, terms: r.terms_days, currency: r.currency, taxLabel: r.tax_label,
+          issueDate: r.issue_date, terms: r.terms_days, poNumber: r.po_number, currency: r.currency, taxLabel: r.tax_label,
           taxPct: r.tax_pct, discountType: r.discount_type, discountValue: r.discount_value,
           sentAt: r.sent_at, paidAt: r.paid_at, notes: r.notes, lineItems: [],
         };

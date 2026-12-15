@@ -73,6 +73,15 @@ export function formatDate(iso: string | null | undefined, short = false) {
   return (short ? shortFmt : dateFmt).format(parseISODate(iso));
 }
 
+const rtf = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
+
+/** "today", "tomorrow", "in 12 days", "3 days ago" for a date relative to today. */
+export function relativeDay(iso: string, today = todayISO()) {
+  const d = diffDays(today, iso);
+  if (Math.abs(d) >= 60) return formatDate(iso, true);
+  return rtf.format(d, 'day');
+}
+
 export function monthKey(iso: string) {
   return iso.slice(0, 7);
 }

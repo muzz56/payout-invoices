@@ -2,11 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0c0a24" />
-    <meta name="description" content="Payout: a private, browser-only deal tracker and invoice builder for creators doing brand and ad deals. No sign-up; your data stays on your device." />
-    <title>Payout · Deal tracker &amp; invoices for creators</title>
+    <title>Payout · Brand deals and invoices for creators</title>
+    <meta name="description" content="Track brand deals from pitch to paid, send invoices finance teams respect, and know who owes you. Private: everything stays in your browser." />
+    <meta name="theme-color" content="#f5f1e8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Payout · Brand deals and invoices for creators" />
+    <meta property="og:description" content="Track brand deals from pitch to paid, send invoices finance teams respect, and know who owes you. No sign-up; your data stays in your browser." />
+    <meta property="og:url" content="https://muzz56.github.io/payout-invoices/" />
+    <meta property="og:image" content="https://muzz56.github.io/payout-invoices/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Set the theme before first paint so there's no flash.
+      try {
+        var p = localStorage.getItem('payout-theme');
+        var dark = p === 'dark' || (p !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

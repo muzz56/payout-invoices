@@ -1,64 +1,220 @@
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/instrument-sans/index.css';
 @import 'tailwindcss';
 
-@theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-ink-950: #08071a;
-  --color-ink-900: #0e0c26;
-  --color-ink-850: #141136;
-  --color-ink-800: #1b1745;
-  --color-ink-700: #2a2563;
+/* ------------------------------------------------------------------
+   Design tokens. Light is the default; dark is its own palette, not an
+   inversion. See docs/DESIGN-NOTES.md for contrast and chart checks.
+   ------------------------------------------------------------------ */
+:root {
+  --paper: #f5f1e8;
+  --surface: #fffdf9;
+  --surface-2: #efe9dd;
+  --line: #e2dacb;
+  --line-strong: #cfc5b3;
+  --ink: #1d1a16;
+  --ink-2: #5e564b;
+  --ink-3: #72685b;
+  --brand: #c4471a;
+  --brand-hover: #a93b13;
+  --brand-ink: #ffffff;
+  --brand-soft: #f9e3d7;
+  --success: #276c43;
+  --success-soft: #ddefe3;
+  --warning: #8f5206;
+  --warning-soft: #f8ebd3;
+  --danger: #b3261e;
+  --danger-soft: #f8dedb;
+  --info: #2d6a9f;
+  --info-soft: #dce9f5;
+  --chart-paid: #008f80;
+  --chart-owed: #d9622b;
+  --shadow-color: 29 26 22;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #13110e;
+  --surface: #1c1915;
+  --surface-2: #26221c;
+  --line: #332e26;
+  --line-strong: #4a4337;
+  --ink: #f2ece2;
+  --ink-2: #b9af9f;
+  --ink-3: #958b7c;
+  --brand: #f07a45;
+  --brand-hover: #f48d5e;
+  --brand-ink: #1a0f07;
+  --brand-soft: #3a2117;
+  --success: #6bc48f;
+  --success-soft: #1c3326;
+  --warning: #e5a84b;
+  --warning-soft: #3a2c14;
+  --danger: #f2867c;
+  --danger-soft: #3d1c19;
+  --info: #7eb3e6;
+  --info-soft: #1a2b3b;
+  --chart-paid: #14ab9b;
+  --chart-owed: #e56a35;
+  --shadow-color: 0 0 0;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-chart-paid: var(--chart-paid);
+  --color-chart-owed: var(--chart-owed);
+
+  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 0 0 1px rgb(var(--shadow-color) / 0.02);
+  --shadow-lift: 0 18px 36px -14px rgb(var(--shadow-color) / 0.38), 0 2px 6px rgb(var(--shadow-color) / 0.08);
+  --shadow-pop: 0 24px 48px -16px rgb(var(--shadow-color) / 0.35), 0 0 0 1px rgb(var(--shadow-color) / 0.06);
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-rise: rise 200ms var(--ease-out-soft);
+  --animate-sheet: sheet 220ms var(--ease-out-soft);
+  --animate-lift: lift 160ms var(--ease-out-soft) forwards;
+  --animate-land: land 700ms var(--ease-out-soft);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes lift {
+  to {
+    transform: rotate(-1.5deg) scale(1.03);
+    box-shadow: var(--shadow-lift);
+  }
+}
+@keyframes settle {
+  from {
+    transform: rotate(-1.5deg) scale(1.03);
+    box-shadow: var(--shadow-lift);
+  }
+}
+/* the drag overlay eases back flat while dnd-kit animates it into its slot */
+.is-dropping article {
+  animation: settle 220ms var(--ease-out-soft) forwards !important;
+}
+@keyframes land {
+  0% {
+    box-shadow: 0 0 0 3px var(--brand-soft), var(--shadow-card);
+  }
 }
 
 @layer base {
   html {
-    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-ink-950 text-indigo-50 antialiased;
+    @apply bg-paper font-sans text-[14px] leading-[1.5] text-ink antialiased;
     min-width: 320px;
-    background-image:
-      radial-gradient(60rem 30rem at 10% -10%, rgb(79 70 229 / 0.22), transparent 60%),
-      radial-gradient(50rem 30rem at 110% 0%, rgb(139 92 246 / 0.14), transparent 60%);
-    background-attachment: fixed;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-indigo-300);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
   input,
   select,
-  textarea {
+  textarea,
+  button {
     font: inherit;
   }
-  input[type='date']::-webkit-calendar-picker-indicator {
-    filter: invert(0.85);
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
+/* ---------- type ---------- */
+@utility font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 50;
+}
+@utility num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------- surfaces ---------- */
+@utility panel {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+/* ---------- controls ---------- */
 @utility field {
-  @apply w-full rounded-lg border border-white/10 bg-ink-900/80 px-3 py-2 text-sm text-indigo-50 placeholder:text-indigo-300/40 transition-colors hover:border-white/20 focus:border-indigo-400 focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-indigo-400/40;
+  @apply block min-h-10 w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 placeholder:text-ink-3 hover:border-ink-3 focus:border-brand focus:shadow-[0_0_0_3px_var(--brand-soft)] focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium tracking-wide text-indigo-200/80;
-}
-@utility card {
-  @apply rounded-2xl border border-white/10 bg-ink-900/70 shadow-xl shadow-black/20 backdrop-blur;
+  @apply mb-1.5 block text-[13px] font-medium text-ink-2;
 }
 @utility btn {
-  @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[6px] px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,border-color,color,translate] duration-150 select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-9;
 }
 @utility btn-primary {
-  @apply btn bg-indigo-500 text-white shadow-lg shadow-indigo-900/40 hover:bg-indigo-400;
+  @apply btn bg-brand text-brand-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.15)] hover:bg-brand-hover;
+}
+@utility btn-secondary {
+  @apply btn border border-line-strong bg-surface text-ink shadow-card hover:border-ink-3 hover:bg-surface-2;
 }
 @utility btn-ghost {
-  @apply btn border border-white/10 bg-white/5 text-indigo-100 hover:border-white/20 hover:bg-white/10;
+  @apply btn text-ink-2 hover:bg-surface-2 hover:text-ink;
 }
 @utility btn-danger {
-  @apply btn border border-rose-400/30 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20;
+  @apply btn border border-danger/40 bg-surface text-danger hover:bg-danger-soft;
 }
 @utility btn-icon {
-  @apply inline-flex size-9 items-center justify-center rounded-lg text-indigo-200 transition-colors hover:bg-white/10 hover:text-white;
+  @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 sm:size-8;
+}
+@utility kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-current/30 px-1 font-sans text-[11px] leading-none font-medium opacity-80;
 }
 
 /* Users who ask for less motion get none. */
@@ -74,46 +230,43 @@
 }
 
 dialog::backdrop {
-  background: rgb(8 7 26 / 0.7);
-  backdrop-filter: blur(4px);
+  background: rgb(29 26 22 / 0.4);
+}
+:root[data-theme='dark'] dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
 }
 
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.animate-pop-in {
-  animation: pop-in 180ms ease-out;
-}
-
-/* ---------- print: only the invoice paper, light ---------- */
+/* ---------- print: only the invoice paper ---------- */
 @page {
   size: letter;
-  margin: 0.5in;
+  margin: 0.5in 0.55in;
 }
 
 @media print {
-  html {
+  html,
+  :root[data-theme='dark'] {
     color-scheme: light;
   }
   body {
     background: #fff !important;
-    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-desk {
+    background: none !important;
+    padding: 0 !important;
+    border: 0 !important;
   }
   .print-area {
     margin: 0 !important;
     box-shadow: none !important;
     border-radius: 0 !important;
-    padding: 0 !important;
-  }
-  .no-print {
-    display: none !important;
+    padding: 28px 0 0 !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    width: 100% !important;
+    max-width: none !important;
   }
   * {
     -webkit-print-color-adjust: exact;

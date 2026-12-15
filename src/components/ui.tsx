@@ -1,49 +1,96 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { create } from 'zustand';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  CircleAlert,
+  CircleCheck,
+  Clock,
+  Columns3,
+  Copy,
+  Download,
+  Ellipsis,
+  FileText,
+  GripVertical,
+  Layers,
+  LayoutDashboard,
+  Lock,
+  Mail,
+  Monitor,
+  Moon,
+  PenLine,
+  Plus,
+  Printer,
+  Send,
+  Settings2,
+  Sun,
+  Trash2,
+  Undo2,
+  Upload,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import type { DerivedStatus } from '../types';
+import { setPref, useThemePref, type ThemePref } from '../lib/theme';
 
-/* ---------- icons (inline, decorative) ---------- */
+/* ---------- icons: one family (Lucide), 16px, 1.75 stroke ---------- */
 
-const paths = {
-  plus: 'M12 5v14M5 12h14',
-  close: 'M6 6l12 12M18 6L6 18',
-  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
-  edit: 'M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4',
-  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
-  invoice: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
-  print: 'M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z',
-  copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
-  check: 'M5 12l5 5L20 7',
-  send: 'M4 12l16-8-6 16-2-6-8-2z',
-  download: 'M12 4v11M7 10l5 5 5-5M5 20h14',
-  upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
-  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
-  board: 'M4 4h5v16H4zM10 4h5v10h-5zM16 4h5v13h-5z',
-  gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z',
-  back: 'M15 6l-6 6 6 6',
-  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
-  sparkle: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
-  shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
-  undo: 'M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3',
-} as const;
+const ICONS = {
+  plus: Plus,
+  close: X,
+  trash: Trash2,
+  edit: PenLine,
+  grip: GripVertical,
+  invoice: FileText,
+  print: Printer,
+  copy: Copy,
+  check: Check,
+  send: Send,
+  download: Download,
+  upload: Upload,
+  overview: LayoutDashboard,
+  board: Columns3,
+  gear: Settings2,
+  back: ArrowLeft,
+  mail: Mail,
+  sample: Layers,
+  lock: Lock,
+  undo: Undo2,
+  alert: CircleAlert,
+  done: CircleCheck,
+  clock: Clock,
+  more: Ellipsis,
+  out: ArrowUpRight,
+  sun: Sun,
+  moon: Moon,
+  system: Monitor,
+} satisfies Record<string, LucideIcon>;
 
-export type IconName = keyof typeof paths;
+export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, className = 'size-4' }: { name: IconName; className?: string }) {
+  const C = ICONS[name];
+  return <C className={className} strokeWidth={1.75} aria-hidden="true" focusable="false" />;
+}
+
+/* ---------- logo: a coin with its slice pulled out ("your cut") ---------- */
+
+export function LogoMark({ className = 'size-7' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path d={paths[name]} />
+    <svg viewBox="0 0 32 32" className={className} aria-hidden="true" focusable="false">
+      <path d="M14 18V6a12 12 0 1 0 12 12Z" fill="var(--ink)" />
+      <path d="M17 15h12A12 12 0 0 0 17 3Z" fill="var(--brand)" />
     </svg>
+  );
+}
+
+export function Wordmark() {
+  return (
+    <span className="flex items-center gap-2">
+      <LogoMark />
+      <span className="font-display text-[21px] leading-none font-semibold tracking-[-0.02em] text-ink">Payout</span>
+    </span>
   );
 }
 
@@ -69,7 +116,7 @@ export function Field({
       </label>
       {children(id, hintId)}
       {hint && (
-        <p id={hintId} className="mt-1 text-xs text-indigo-300/60">
+        <p id={hintId} className="mt-1.5 text-[12px] leading-4 text-ink-3">
           {hint}
         </p>
       )}
@@ -77,13 +124,14 @@ export function Field({
   );
 }
 
-/** Number input that lets people clear the box while typing. */
+/** Number input that selects on focus so typing replaces the value. */
 export function NumberInput({
   value,
   onChange,
   min = 0,
   max,
   step = 'any',
+  className = '',
   ...rest
 }: {
   value: number;
@@ -91,12 +139,13 @@ export function NumberInput({
   min?: number;
   max?: number;
   step?: number | 'any';
+  className?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'min' | 'max' | 'step' | 'type'>) {
   return (
     <input
       type="number"
       inputMode="decimal"
-      className="field tabular-nums"
+      className={`field num ${className}`}
       value={Number.isFinite(value) ? value : ''}
       min={min}
       max={max}
@@ -111,12 +160,13 @@ export function NumberInput({
   );
 }
 
-/* ---------- modal dialog (native <dialog>: focus trap + Esc for free) ---------- */
+/* ---------- dialog: centered on desktop, bottom sheet on phones ---------- */
 
 export function Dialog({
   open,
   onClose,
   title,
+  description,
   children,
   footer,
   wide = false,
@@ -124,6 +174,7 @@ export function Dialog({
   open: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
@@ -152,21 +203,26 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={`m-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] ${wide ? 'max-w-3xl' : 'max-w-lg'} overflow-hidden rounded-2xl border border-white/10 bg-ink-900 p-0 text-indigo-50 shadow-2xl shadow-black/60 open:animate-pop-in`}
+      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[16px] border border-line bg-surface p-0 text-ink shadow-pop open:animate-sheet sm:my-auto sm:w-[calc(100vw-2rem)] sm:rounded-[14px] ${
+        wide ? 'sm:max-w-[760px]' : 'sm:max-w-[480px]'
+      }`}
     >
       {open && (
         <div className="flex max-h-[92dvh] flex-col">
-          <header className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-4">
-            <h2 id={titleId} className="text-lg font-semibold">
-              {title}
-            </h2>
-            <button type="button" className="btn-icon" onClick={onClose} aria-label="Close dialog">
+          <header className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 sm:px-6">
+            <div>
+              <h2 id={titleId} className="font-display text-[22px] leading-7 font-semibold tracking-[-0.01em]">
+                {title}
+              </h2>
+              {description && <p className="mt-1 text-[13px] text-ink-2">{description}</p>}
+            </div>
+            <button type="button" className="btn-icon -mr-2" onClick={onClose} aria-label="Close">
               <Icon name="close" />
             </button>
           </header>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
+          <div className="overflow-y-auto px-5 pb-5 sm:px-6">{children}</div>
           {footer && (
-            <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 px-5 py-3">
+            <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-paper/60 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
               {footer}
             </footer>
           )}
@@ -176,83 +232,271 @@ export function Dialog({
   );
 }
 
-/* ---------- toasts ---------- */
+/* ---------- toasts (with optional Undo) ---------- */
 
+interface ToastAction {
+  label: string;
+  run: () => void;
+}
 interface Toast {
   id: number;
   text: string;
   tone: 'ok' | 'error';
+  action?: ToastAction;
 }
-const useToasts = create<{ toasts: Toast[]; push: (text: string, tone?: Toast['tone']) => void }>((set) => ({
+const useToasts = create<{
+  toasts: Toast[];
+  push: (t: Omit<Toast, 'id'>) => void;
+  dismiss: (id: number) => void;
+}>((set) => ({
   toasts: [],
-  push: (text, tone = 'ok') => {
+  push: (t) => {
     const id = Date.now() + Math.random();
-    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, text, tone }] }));
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3500);
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { ...t, id }] }));
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })), t.action ? 6000 : 3600);
   },
+  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((x) => x.id !== id) })),
 }));
 
-export const toast = (text: string, tone?: Toast['tone']) => useToasts.getState().push(text, tone);
+export const toast = (text: string, opts: { tone?: Toast['tone']; action?: ToastAction } = {}) =>
+  useToasts.getState().push({ text, tone: opts.tone ?? 'ok', action: opts.action });
 
 export function Toaster() {
   const toasts = useToasts((s) => s.toasts);
+  const dismiss = useToasts((s) => s.dismiss);
   return (
     <div
       role="status"
       aria-live="polite"
-      className="no-print pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+      className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6"
     >
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`pointer-events-auto flex max-w-sm items-center gap-2 rounded-xl border px-4 py-2.5 text-sm shadow-xl animate-pop-in ${
-            t.tone === 'error'
-              ? 'border-rose-400/30 bg-rose-950 text-rose-100'
-              : 'border-emerald-400/30 bg-ink-800 text-emerald-100'
-          }`}
+          className="pointer-events-auto flex max-w-[calc(100vw-2rem)] animate-rise items-center gap-3 rounded-[10px] bg-ink py-2 pr-2 pl-3.5 text-[14px] text-paper shadow-pop sm:max-w-md"
         >
-          <Icon name={t.tone === 'error' ? 'close' : 'check'} />
-          {t.text}
+          <Icon name={t.tone === 'error' ? 'alert' : 'done'} className={`size-4 shrink-0 ${t.tone === 'error' ? 'text-danger-soft' : 'text-success-soft'}`} />
+          <span className="min-w-0 flex-1 py-0.5">{t.text}</span>
+          {t.action ? (
+            <button
+              type="button"
+              className="min-h-9 shrink-0 rounded-[6px] px-2.5 text-[13px] font-semibold text-brand-soft underline-offset-2 hover:underline"
+              onClick={() => {
+                t.action!.run();
+                dismiss(t.id);
+              }}
+            >
+              {t.action.label}
+            </button>
+          ) : (
+            <span className="w-1" />
+          )}
         </div>
       ))}
     </div>
   );
 }
 
-/* ---------- status badge ---------- */
+/* ---------- status pill ---------- */
 
-const STATUS_STYLE: Record<DerivedStatus, string> = {
-  draft: 'bg-slate-400/15 text-slate-200 ring-slate-300/20',
-  sent: 'bg-sky-400/15 text-sky-200 ring-sky-300/25',
-  overdue: 'bg-rose-500/20 text-rose-100 ring-rose-400/40',
-  paid: 'bg-emerald-400/15 text-emerald-200 ring-emerald-300/25',
+const STATUS: Record<DerivedStatus, { label: string; cls: string; icon: IconName }> = {
+  draft: { label: 'Draft', cls: 'bg-surface-2 text-ink-2', icon: 'edit' },
+  sent: { label: 'Awaiting payment', cls: 'bg-info-soft text-info', icon: 'clock' },
+  overdue: { label: 'Overdue', cls: 'bg-danger-soft text-danger', icon: 'alert' },
+  paid: { label: 'Paid', cls: 'bg-success-soft text-success', icon: 'done' },
 };
 
-export function StatusBadge({ status, detail }: { status: DerivedStatus; detail?: string }) {
+export function StatusPill({ status, detail, compact }: { status: DerivedStatus; detail?: string; compact?: boolean }) {
+  const s = STATUS[status];
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_STYLE[status]}`}
-    >
-      <span
-        aria-hidden="true"
-        className={`size-1.5 rounded-full ${
-          status === 'overdue' ? 'bg-rose-400' : status === 'paid' ? 'bg-emerald-400' : status === 'sent' ? 'bg-sky-400' : 'bg-slate-400'
-        }`}
-      />
-      {status === 'overdue' ? 'Overdue' : status[0]!.toUpperCase() + status.slice(1)}
-      {detail && <span className="opacity-80">· {detail}</span>}
+    <span className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2 text-[12px] font-medium whitespace-nowrap ${s.cls}`}>
+      <Icon name={s.icon} className="size-3.5" />
+      {compact && status === 'sent' ? 'Sent' : s.label}
+      {detail && <span className="font-normal">· {detail}</span>}
     </span>
   );
 }
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+/* ---------- page header ---------- */
+
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  actions,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  actions?: ReactNode;
+}) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-indigo-200/70">{subtitle}</p>}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
+      <div className="max-w-[68ch] min-w-0">
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        <h1 className="font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.025em] text-ink sm:text-[40px]">{title}</h1>
+        {subtitle && <p className="mt-2 text-[15px] leading-6 text-ink-2">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
+}
+
+/* ---------- menu (button + popover list of actions) ---------- */
+
+export interface MenuItem {
+  label: string;
+  icon?: IconName;
+  onSelect: () => void;
+  danger?: boolean;
+  disabled?: boolean;
+  current?: boolean;
+}
+
+export function Menu({ label, sections }: { label: string; sections: { title?: string; items: MenuItem[] }[] }) {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    list.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')?.focus();
+    const onDoc = (e: Event) => {
+      if (!list.current?.contains(e.target as Node) && !btn.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', onDoc);
+    return () => document.removeEventListener('pointerdown', onDoc);
+  }, [open]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const els = [...(list.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not([disabled])') ?? [])];
+    const i = els.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      els[(i + 1) % els.length]?.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      els[(i - 1 + els.length) % els.length]?.focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      btn.current?.focus();
+    } else if (e.key === 'Tab') setOpen(false);
+  };
+
+  return (
+    <div className="relative">
+      <button
+        ref={btn}
+        type="button"
+        className="btn-icon"
+        aria-label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon name="more" />
+      </button>
+      {open && (
+        <div
+          ref={list}
+          id={id}
+          role="menu"
+          aria-label={label}
+          onKeyDown={onKey}
+          className="absolute top-full right-0 z-40 mt-1 w-56 animate-rise rounded-[10px] border border-line bg-surface p-1 shadow-pop"
+        >
+          {sections.map((g, gi) => (
+            <div key={gi} role="group" aria-label={g.title} className={gi ? 'mt-1 border-t border-line pt-1' : ''}>
+              {g.title && <p className="eyebrow px-2.5 pt-1.5 pb-1">{g.title}</p>}
+              {g.items.map((it) => (
+                <button
+                  key={it.label}
+                  type="button"
+                  role="menuitem"
+                  disabled={it.disabled}
+                  onClick={() => {
+                    setOpen(false);
+                    btn.current?.focus();
+                    it.onSelect();
+                  }}
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[14px] outline-none hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:opacity-50 sm:min-h-8 ${
+                    it.danger ? 'text-danger' : 'text-ink'
+                  }`}
+                >
+                  {it.icon ? <Icon name={it.icon} className="size-4 text-ink-3" /> : <span className="size-4" />}
+                  <span className="flex-1">{it.label}</span>
+                  {it.current && <Icon name="check" className="size-4 text-brand" />}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- segmented control ---------- */
+
+export function Segmented<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+  className = '',
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: ReactNode; title?: string; count?: number }[];
+  onChange: (v: T) => void;
+  className?: string;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-[8px] bg-surface-2 p-0.5 ${className}`}>
+      {options.map((o) => (
+        <button
+          key={String(o.value)}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          aria-label={o.title}
+          title={o.title}
+          onClick={() => onChange(o.value)}
+          className={`inline-flex min-h-10 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 sm:min-h-8 ${
+            value === o.value ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'
+          }`}
+        >
+          {o.label}
+          {o.count !== undefined && <span className="num text-[12px] text-ink-3">{o.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ThemeSwitch() {
+  const pref = useThemePref();
+  return (
+    <Segmented<ThemePref>
+      label="Color theme"
+      value={pref}
+      onChange={setPref}
+      className="w-full"
+      options={[
+        { value: 'light', label: <Icon name="sun" />, title: 'Light theme' },
+        { value: 'system', label: <Icon name="system" />, title: 'Match system theme' },
+        { value: 'dark', label: <Icon name="moon" />, title: 'Dark theme' },
+      ]}
+    />
+  );
+}
+
+/* ---------- money display ---------- */
+
+export function Figure({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <span className={`font-display num font-medium tracking-[-0.02em] ${className}`}>{children}</span>;
 }

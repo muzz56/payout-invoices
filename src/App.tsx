@@ -1,31 +1,47 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useRoute, type Route } from './lib/router';
-import { Icon, Toaster, type IconName } from './components/ui';
+import { useStore } from './store';
+import { derivedStatus } from './lib/calc';
+import { todayISO } from './lib/format';
+import { Icon, ThemeSwitch, Toaster, Wordmark, type IconName } from './components/ui';
 import Dashboard from './views/Dashboard';
 import Pipeline from './views/Pipeline';
 import Invoices from './views/Invoices';
 import InvoiceEditor from './views/InvoiceEditor';
 import Settings from './views/Settings';
 
-const NAV: { href: string; label: string; icon: IconName; match: Route['view'][] }[] = [
-  { href: '#/', label: 'Dashboard', icon: 'chart', match: ['dashboard'] },
-  { href: '#/pipeline', label: 'Pipeline', icon: 'board', match: ['pipeline'] },
-  { href: '#/invoices', label: 'Invoices', icon: 'invoice', match: ['invoices', 'invoice'] },
-  { href: '#/settings', label: 'Settings', icon: 'gear', match: ['settings'] },
+const NAV: { href: string; label: string; short: string; icon: IconName; match: Route['view'][] }[] = [
+  { href: '#/', label: 'Overview', short: 'Overview', icon: 'overview', match: ['dashboard'] },
+  { href: '#/pipeline', label: 'Pipeline', short: 'Pipeline', icon: 'board', match: ['pipeline'] },
+  { href: '#/invoices', label: 'Invoices', short: 'Invoices', icon: 'invoice', match: ['invoices', 'invoice'] },
+  { href: '#/settings', label: 'Settings', short: 'Settings', icon: 'gear', match: ['settings'] },
 ];
 
 const TITLES: Record<Route['view'], string> = {
-  dashboard: 'Dashboard',
-  pipeline: 'Deal pipeline',
-  invoices: 'Invoices & payments',
+  dashboard: 'Overview',
+  pipeline: 'Pipeline',
+  invoices: 'Invoices',
   invoice: 'Invoice',
-  settings: 'Settings & data',
+  settings: 'Settings',
 };
+
+function useCounts() {
+  const deals = useStore((s) => s.deals);
+  const invoices = useStore((s) => s.invoices);
+  return useMemo(() => {
+    const today = todayISO();
+    return {
+      open: deals.filter((d) => d.stage !== 'paid').length,
+      overdue: invoices.filter((i) => derivedStatus(i, today) === 'overdue').length,
+    };
+  }, [deals, invoices]);
+}
 
 export default function App() {
   const route = useRoute();
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
+  const counts = useCounts();
 
   // On route change: update the tab title and move focus to the page for screen-reader users.
   useEffect(() => {
@@ -38,82 +54,136 @@ export default function App() {
     mainRef.current?.focus({ preventScroll: true });
   }, [route.view, route.view === 'invoice' ? route.id : '']);
 
+  const badge = (href: string) =>
+    href === '#/invoices' && counts.overdue ? (
+      <span className="num ml-auto rounded-full bg-danger-soft px-1.5 text-[12px] font-semibold text-danger" aria-label={`${counts.overdue} overdue`}>
+        {counts.overdue}
+      </span>
+    ) : href === '#/pipeline' && counts.open ? (
+      <span className="num ml-auto text-[12px] text-ink-3" aria-label={`${counts.open} open deals`}>
+        {counts.open}
+      </span>
+    ) : null;
+
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <a
         href="#main"
         onClick={(e) => {
           e.preventDefault();
           mainRef.current?.focus();
         }}
-        className="no-print sr-only z-50 rounded-lg bg-indigo-500 px-3 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="no-print sr-only z-50 rounded-[6px] bg-ink px-3 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
 
-      <header className="no-print sticky top-0 z-30 border-b border-white/10 bg-ink-950/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-[100rem] items-center gap-4 px-4 sm:px-6">
-          <a href="#/" className="flex items-center gap-2 rounded-lg font-semibold tracking-tight text-white">
-            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
-            <span className="text-lg">Payout</span>
-          </a>
-          <nav aria-label="Main" className="ml-auto hidden sm:block">
-            <ul className="flex items-center gap-1">
-              {NAV.map((n) => {
-                const active = n.match.includes(route.view);
-                return (
-                  <li key={n.href}>
-                    <a
-                      href={n.href}
-                      aria-current={active ? 'page' : undefined}
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'bg-indigo-500/20 text-white' : 'text-indigo-200/80 hover:bg-white/5 hover:text-white'
-                      }`}
-                    >
-                      <Icon name={n.icon} />
-                      {n.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-          <span className="ml-auto flex items-center gap-1.5 text-xs text-indigo-200/60 sm:hidden">
-            <Icon name="shield" className="size-3.5" /> Stored on this device
-          </span>
+      {/* desktop sidebar */}
+      <aside className="no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper px-4 pt-6 pb-5 lg:flex">
+        <a href="#/" className="mb-8 rounded-[6px] px-2" aria-label="Payout overview">
+          <Wordmark />
+        </a>
+        <nav aria-label="Main">
+          <ul className="space-y-0.5">
+            {NAV.map((n) => {
+              const active = n.match.includes(route.view);
+              return (
+                <li key={n.href}>
+                  <a
+                    href={n.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[14px] font-medium transition-colors duration-150 ${
+                      active ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    }`}
+                  >
+                    <Icon name={n.icon} className={`size-4 ${active ? 'text-brand' : ''}`} />
+                    {n.label}
+                    {badge(n.href)}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="mt-auto space-y-4">
+          <div className="rounded-[10px] border border-line p-3 text-[12px] leading-[18px] text-ink-2">
+            <p className="flex items-center gap-1.5 font-medium text-ink">
+              <Icon name="lock" className="size-3.5" /> Stays on this device
+            </p>
+            <p className="mt-1">No account, no server. Export a backup from Settings now and then.</p>
+          </div>
+          <ThemeSwitch />
+          <p className="px-1 text-[12px] leading-[18px] text-ink-3">
+            Data stays in your browser. Built with AI-assisted engineering (Claude Code).{' '}
+            <a className="underline decoration-line-strong underline-offset-2 hover:text-ink" href="https://github.com/muzz56/payout-invoices">
+              Source
+            </a>
+          </p>
         </div>
-      </header>
+      </aside>
 
-      <main
-        id="main"
-        ref={mainRef}
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[100rem] flex-1 px-4 pb-28 pt-6 outline-none sm:px-6 sm:pb-12 print:max-w-none print:p-0"
-      >
-        {route.view === 'dashboard' && <Dashboard />}
-        {route.view === 'pipeline' && <Pipeline />}
-        {route.view === 'invoices' && <Invoices />}
-        {route.view === 'invoice' && <InvoiceEditor id={route.id} />}
-        {route.view === 'settings' && <Settings />}
-      </main>
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        {/* tablet / phone top bar */}
+        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md lg:hidden">
+          <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
+            <a href="#/" className="rounded-[6px]" aria-label="Payout overview">
+              <Wordmark />
+            </a>
+            <nav aria-label="Main" className="ml-auto hidden sm:block">
+              <ul className="flex items-center gap-1">
+                {NAV.map((n) => {
+                  const active = n.match.includes(route.view);
+                  return (
+                    <li key={n.href}>
+                      <a
+                        href={n.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex h-9 items-center gap-2 rounded-[6px] px-3 text-[14px] font-medium ${
+                          active ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                        }`}
+                      >
+                        {n.label}
+                        {n.href === '#/invoices' && counts.overdue > 0 && (
+                          <span className="num rounded-full bg-danger-soft px-1.5 text-[12px] font-semibold text-danger">{counts.overdue}</span>
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+            <div className="ml-auto w-[132px] sm:ml-2 sm:w-[120px]">
+              <ThemeSwitch />
+            </div>
+          </div>
+        </header>
 
-      <footer className="no-print mx-auto mb-20 w-full max-w-[100rem] px-4 py-6 text-xs text-indigo-300/60 sm:mb-0 sm:px-6">
-        <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-          <Icon name="shield" className="size-3.5" />
-          <span>Data stays in your browser. No account, no server, no tracking.</span>
-          <span aria-hidden="true">·</span>
-          <span>Built with AI-assisted engineering (Claude Code).</span>
-          <span aria-hidden="true">·</span>
-          <a className="underline decoration-indigo-400/40 underline-offset-2 hover:text-white" href="https://github.com/muzz56/payout-invoices">
+        <main
+          id="main"
+          ref={mainRef}
+          tabIndex={-1}
+          className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-6 pb-28 outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pt-10 lg:pb-16 print:max-w-none print:p-0"
+        >
+          {route.view === 'dashboard' && <Dashboard />}
+          {route.view === 'pipeline' && <Pipeline />}
+          {route.view === 'invoices' && <Invoices />}
+          {route.view === 'invoice' && <InvoiceEditor id={route.id} />}
+          {route.view === 'settings' && <Settings />}
+        </main>
+
+        <footer className="no-print mx-auto mb-24 w-full max-w-[1320px] px-4 pb-6 text-[12px] text-ink-3 sm:mb-0 sm:px-6 lg:hidden">
+          Data stays in your browser. Built with AI-assisted engineering (Claude Code).{' '}
+          <a className="underline decoration-line-strong underline-offset-2 hover:text-ink" href="https://github.com/muzz56/payout-invoices">
             Source on GitHub
           </a>
-        </p>
-      </footer>
+        </footer>
+      </div>
 
-      {/* mobile tab bar */}
+      {/* phone tab bar */}
       <nav
         aria-label="Main"
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       >
         <ul className="grid grid-cols-4">
           {NAV.map((n) => {
@@ -123,12 +193,15 @@ export default function App() {
                 <a
                   href={n.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
-                    active ? 'text-white' : 'text-indigo-300/70'
-                  }`}
+                  className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-ink' : 'text-ink-3'}`}
                 >
-                  <Icon name={n.icon} className={`size-5 ${active ? 'text-indigo-300' : ''}`} />
-                  {n.label}
+                  <Icon name={n.icon} className={`size-5 ${active ? 'text-brand' : ''}`} />
+                  {n.short}
+                  {n.href === '#/invoices' && counts.overdue > 0 && (
+                    <span className="num absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-surface">
+                      {counts.overdue}
+                    </span>
+                  )}
                 </a>
               </li>
             );

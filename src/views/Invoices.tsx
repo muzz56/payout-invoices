@@ -1,31 +1,44 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { DerivedStatus, Invoice } from '../types';
-import { useStore } from '../store';
+import { selectData, useStore } from '../store';
 import { convert, daysOutstanding, daysOverdue, derivedStatus, dueDate, invoiceTotals, reminderText } from '../lib/calc';
-import { formatDate, money, plural, todayISO } from '../lib/format';
+import { diffDays, formatDate, money, plural, todayISO } from '../lib/format';
 import { copyText } from '../lib/io';
 import { navigate } from '../lib/router';
-import { Icon, PageHeader, StatusBadge, toast } from '../components/ui';
+import { Figure, Icon, PageHeader, Segmented, StatusPill, toast } from '../components/ui';
 
 type Filter = 'all' | 'outstanding' | 'overdue' | 'paid' | 'draft';
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'outstanding', label: 'Outstanding' },
+  { id: 'outstanding', label: 'Unpaid' },
   { id: 'overdue', label: 'Overdue' },
   { id: 'paid', label: 'Paid' },
   { id: 'draft', label: 'Drafts' },
 ];
 
-const matches = (f: Filter, s: DerivedStatus) =>
-  f === 'all' || (f === 'outstanding' ? s === 'sent' || s === 'overdue' : f === s);
+const EMPTY_FILTER: Record<Filter, string> = {
+  all: '',
+  outstanding: 'Nothing unpaid. Every invoice you sent has been settled.',
+  overdue: 'Nothing overdue. Every brand is paying on time.',
+  paid: 'No payments recorded yet. Open a sent invoice and record the payment when it lands.',
+  draft: 'No drafts. Invoices you start but haven’t sent will wait here.',
+};
 
+const matches = (f: Filter, s: DerivedStatus) => f === 'all' || (f === 'outstanding' ? s === 'sent' || s === 'overdue' : f === s);
 const SORT_WEIGHT: Record<DerivedStatus, number> = { overdue: 0, sent: 1, draft: 2, paid: 3 };
+
+/** "Due in 5 days", "12 days late", "Paid Nov 3 · 21 days" */
+function whenText(inv: Invoice, status: DerivedStatus, today: string) {
+  if (status === 'paid') return `Paid ${formatDate(inv.paidAt, true)} · took ${plural(daysOutstanding(inv, today), 'day')}`;
+  if (status === 'overdue') return `${plural(daysOverdue(inv, today), 'day')} late`;
+  const d = diffDays(today, dueDate(inv));
+  if (status === 'draft') return `Not sent · Net ${inv.terms}`;
+  return d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : `Due in ${d} days`;
+}
 
 export default function Invoices() {
   const invoices = useStore((s) => s.invoices);
   const profile = useStore((s) => s.profile);
-  const markPaid = useStore((s) => s.markPaid);
-  const loadSample = useStore((s) => s.loadSample);
   const [filter, setFilter] = useState<Filter>('all');
   const today = todayISO();
 
@@ -36,192 +49,222 @@ export default function Invoices() {
         .sort(
           (a, b) =>
             SORT_WEIGHT[a.status] - SORT_WEIGHT[b.status] ||
-            (a.status === 'paid' ? (b.inv.paidAt ?? '').localeCompare(a.inv.paidAt ?? '') : a.inv.issueDate.localeCompare(b.inv.issueDate)),
+            (a.status === 'paid' ? (b.inv.paidAt ?? '').localeCompare(a.inv.paidAt ?? '') : dueDate(a.inv).localeCompare(dueDate(b.inv))),
         ),
     [invoices, today],
   );
 
+  const newInvoice = () => navigate(`invoices/${useStore.getState().createInvoice().id}`);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'n' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if ((e.target as HTMLElement).closest('input, textarea, select, [contenteditable], dialog[open]')) return;
+      e.preventDefault();
+      newInvoice();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const R = profile.reportingCurrency;
   const toR = (n: number, inv: Invoice) => convert(n, inv.currency, R, profile.cadPerUsd);
-  const outstanding = rows.filter((r) => r.status === 'sent' || r.status === 'overdue');
-  const overdue = rows.filter((r) => r.status === 'overdue');
+  const open = rows.filter((r) => r.status === 'sent' || r.status === 'overdue');
+  const late = rows.filter((r) => r.status === 'overdue');
+  const dueSoon = rows.filter((r) => r.status === 'sent' && diffDays(today, dueDate(r.inv)) <= 7);
   const counts = Object.fromEntries(FILTERS.map((f) => [f.id, rows.filter((r) => matches(f.id, r.status)).length])) as Record<Filter, number>;
   const visible = rows.filter((r) => matches(filter, r.status));
+  const sum = (list: typeof rows) => list.reduce((s, r) => s + toR(r.total, r.inv), 0);
 
-  const newInvoice = () => navigate(`invoices/${useStore.getState().createInvoice().id}`);
   const remind = async (inv: Invoice) => {
     const ok = await copyText(reminderText(inv, profile, today));
-    toast(ok ? `Reminder for ${inv.number} copied. Paste it into your email.` : 'Copy failed. Your browser blocked clipboard access.', ok ? 'ok' : 'error');
+    toast(ok ? `Reminder for ${inv.number} copied. Paste it into a reply to their last email.` : 'Your browser blocked the clipboard. Try again.', {
+      tone: ok ? 'ok' : 'error',
+    });
   };
   const pay = (inv: Invoice) => {
-    markPaid(inv.id);
-    toast(`${inv.number} marked as paid today`);
+    const snapshot = selectData(useStore.getState());
+    useStore.getState().markPaid(inv.id);
+    toast(`${inv.number} marked as paid today`, { action: { label: 'Undo', run: () => useStore.getState().replaceAll(snapshot) } });
   };
+
+  if (!invoices.length) {
+    return (
+      <>
+        <PageHeader eyebrow="Invoices" title="Get paid on time" />
+        <div className="panel grid gap-8 p-6 sm:p-10 md:grid-cols-[1.1fr_1fr] md:items-center">
+          <div>
+            <h2 className="font-display text-[24px] leading-tight font-semibold tracking-[-0.015em]">No invoices yet</h2>
+            <p className="mt-2 max-w-[48ch] text-[15px] leading-6 text-ink-2">
+              Start one from scratch, or open a contracted deal on the pipeline and choose Create invoice. Its deliverables, usage and fee come across
+              as line items.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <button type="button" className="btn-primary" onClick={newInvoice}>
+                <Icon name="plus" /> New invoice
+              </button>
+              <a href="#/pipeline" className="btn-secondary">
+                <Icon name="board" /> Go to the pipeline
+              </a>
+            </div>
+            <p className="mt-4 text-[13px] text-ink-3">
+              Tip: press <kbd className="kbd">N</kbd> on this page to start a new invoice.
+            </p>
+          </div>
+          <ol aria-label="How invoices move" className="space-y-3 text-[14px]">
+            {[
+              ['Draft', 'Fill in line items, terms and the brand’s PO. The preview updates as you type.'],
+              ['Sent', 'Save it as a PDF and email it. Payout starts counting days outstanding.'],
+              ['Paid', 'Record the date the money landed. Your days-to-pay average updates.'],
+            ].map(([t, d], i) => (
+              <li key={t} className="flex gap-3 rounded-[10px] border border-line bg-paper p-3">
+                <span className="num font-display text-[15px] font-semibold text-brand">0{i + 1}</span>
+                <span>
+                  <span className="font-semibold text-ink">{t}.</span> <span className="text-ink-2">{d}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
       <PageHeader
-        title="Invoices & payments"
-        subtitle="Overdue invoices float to the top. Copying a reminder only copies text; nothing is sent from here."
+        eyebrow="Invoices"
+        title="Invoices and payments"
+        subtitle={
+          late.length
+            ? `${plural(late.length, 'invoice')} past due. Late ones sit at the top; copy a friendly reminder and paste it into your email.`
+            : 'Everything you’ve billed, sorted by what needs you first.'
+        }
         actions={
-          <button type="button" className="btn-primary" onClick={newInvoice}>
+          <button type="button" className="btn-primary" onClick={newInvoice} aria-keyshortcuts="N">
             <Icon name="plus" /> New invoice
           </button>
         }
       />
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <Stat label="Outstanding" value={money(outstanding.reduce((s, r) => s + toR(r.total, r.inv), 0), R)} sub={plural(outstanding.length, 'invoice')} />
-        <Stat
-          label="Overdue"
-          value={money(overdue.reduce((s, r) => s + toR(r.total, r.inv), 0), R)}
-          sub={overdue.length ? `${plural(overdue.length, 'invoice')} past due` : 'Nothing late. Nice.'}
-          tone={overdue.length ? 'bad' : undefined}
-        />
-        <Stat
-          label="Oldest unpaid"
-          value={outstanding.length ? `${Math.max(...outstanding.map((r) => daysOutstanding(r.inv, today)))} days` : '—'}
-          sub="since the invoice date"
+      <section aria-label="Totals" className="panel mb-6 overflow-hidden">
+        <dl className="grid grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: 'Unpaid', value: money(sum(open), R, { code: false }), note: `${plural(open.length, 'invoice')} sent, not yet paid` },
+            {
+              label: 'Overdue',
+              value: money(sum(late), R, { code: false }),
+              note: late.length ? (
+                <span className="inline-flex items-center gap-1 font-medium text-danger">
+                  <Icon name="alert" className="size-3.5" /> {plural(late.length, 'invoice')} past due
+                </span>
+              ) : (
+                'Nothing late'
+              ),
+            },
+            { label: 'Due in 7 days', value: money(sum(dueSoon), R, { code: false }), note: dueSoon.length ? plural(dueSoon.length, 'invoice') : 'Nothing due this week' },
+            {
+              label: 'Oldest unpaid',
+              value: open.length ? `${Math.max(...open.map((r) => daysOutstanding(r.inv, today)))} days` : '—',
+              note: 'since it was issued',
+            },
+          ].map((s, i) => (
+            <div
+              key={s.label}
+              className={`p-4 sm:p-5 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+            >
+              <dt className="eyebrow">{s.label}</dt>
+              <dd className="mt-2">
+                <Figure className="block text-[22px] leading-none sm:text-[28px]">{s.value}</Figure>
+                <span className="mt-2 block text-[13px] leading-[18px] text-ink-2">{s.note}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="-mx-4 mb-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <Segmented
+          label="Show invoices"
+          value={filter}
+          onChange={setFilter}
+          options={FILTERS.map((f) => ({ value: f.id, label: f.label, count: counts[f.id] }))}
         />
       </div>
 
-      <div role="group" aria-label="Filter invoices" className="mb-4 flex gap-1 overflow-x-auto rounded-xl bg-white/5 p-1 sm:inline-flex">
-        {FILTERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={filter === f.id}
-            onClick={() => setFilter(f.id)}
-            className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-              filter === f.id ? 'bg-indigo-500 text-white' : 'text-indigo-200 hover:bg-white/5'
-            }`}
-          >
-            {f.label}
-            <span className={`rounded-full px-1.5 text-xs tabular-nums ${filter === f.id ? 'bg-white/20' : 'bg-white/10'}`}>{counts[f.id]}</span>
+      {!visible.length ? (
+        <div className="panel flex flex-col items-center gap-2 px-6 py-12 text-center">
+          <Icon name="done" className="size-6 text-success" />
+          <p className="max-w-[44ch] text-[15px] text-ink-2">{EMPTY_FILTER[filter]}</p>
+          <button type="button" className="btn-ghost mt-2" onClick={() => setFilter('all')}>
+            Show all invoices
           </button>
-        ))}
-      </div>
-
-      {!invoices.length ? (
-        <div className="card flex flex-col items-center gap-3 p-10 text-center">
-          <Icon name="invoice" className="size-10 text-indigo-300/60" />
-          <p className="text-indigo-100/80">No invoices yet. Create one from scratch, or from a deal on the pipeline.</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            <button type="button" className="btn-primary" onClick={newInvoice}>
-              <Icon name="plus" /> New invoice
-            </button>
-            <button type="button" className="btn-ghost" onClick={loadSample}>
-              <Icon name="sparkle" /> Load sample data
-            </button>
-          </div>
         </div>
-      ) : !visible.length ? (
-        <p className="card p-8 text-center text-sm text-indigo-200/70">No {FILTERS.find((f) => f.id === filter)?.label.toLowerCase()} invoices.</p>
       ) : (
-        <>
-          {/* desktop table */}
-          <div className="card hidden overflow-x-auto lg:block">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">Invoices, sorted with overdue first</caption>
-              <thead className="border-b border-white/10 text-xs uppercase tracking-wider text-indigo-300/70">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">Invoice</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Client</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Due</th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">Amount</th>
-                  <th scope="col" className="px-4 py-3 font-medium">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">Days out</th>
-                  <th scope="col" className="px-4 py-3 text-right font-medium">
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {visible.map(({ inv, status, total }) => (
-                  <tr key={inv.id} className={`transition-colors hover:bg-white/[0.03] ${status === 'overdue' ? 'bg-rose-500/[0.04]' : ''}`}>
-                    <td className="px-4 py-3">
-                      <a href={`#/invoices/${inv.id}`} className="whitespace-nowrap font-mono font-medium text-white hover:text-indigo-200 hover:underline">
-                        {inv.number}
-                      </a>
-                      <div className="text-xs text-indigo-300/60">Issued {formatDate(inv.issueDate, true)}</div>
-                    </td>
-                    <td className="max-w-48 truncate px-4 py-3 text-indigo-100">{inv.billToName || '—'}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-indigo-100">
-                      {formatDate(dueDate(inv), true)}
-                      <div className="text-xs text-indigo-300/60">Net {inv.terms}</div>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-white">{money(total, inv.currency)}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={status} detail={status === 'overdue' ? `${daysOverdue(inv, today)}d late` : undefined} />
-                    </td>
-                    <td className="px-4 py-3 text-right tabular-nums text-indigo-100">
-                      {inv.status === 'draft' ? '—' : daysOutstanding(inv, today)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <RowActions inv={inv} onRemind={remind} onPay={pay} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <div className="panel overflow-hidden">
+          {/* column heads, desktop only */}
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] gap-4 border-b border-line px-5 py-2.5 lg:grid">
+            <span className="eyebrow">Client</span>
+            <span className="eyebrow">Status</span>
+            <span className="eyebrow">Issued</span>
+            <span className="eyebrow text-right">Amount</span>
+            <span className="w-[212px]" />
           </div>
-
-          {/* mobile cards */}
-          <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
+          <ul aria-label={`${FILTERS.find((f) => f.id === filter)?.label} invoices`} className="divide-y divide-line">
             {visible.map(({ inv, status, total }) => (
-              <li key={inv.id} className={`card p-4 ${status === 'overdue' ? 'border-rose-400/30' : ''}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <a href={`#/invoices/${inv.id}`} className="font-mono font-medium text-white hover:underline">
-                      {inv.number}
+              <li
+                key={inv.id}
+                className={`group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-150 hover:bg-paper sm:px-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] lg:py-3.5 ${
+                  status === 'overdue' ? 'shadow-[inset_3px_0_0_var(--danger)]' : ''
+                }`}
+              >
+                <div className="order-1 min-w-0 lg:order-none">
+                  <a
+                    href={`#/invoices/${inv.id}`}
+                    className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                  >
+                    {inv.billToName || 'No client yet'}
+                  </a>
+                  <p className="num mt-0.5 truncate text-[13px] text-ink-3">
+                    {inv.number}
+                    {inv.poNumber ? ` · PO ${inv.poNumber}` : ''}
+                  </p>
+                </div>
+                <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:order-none lg:col-span-1">
+                  <StatusPill status={status} compact />
+                  <span className={`text-[13px] ${status === 'overdue' ? 'font-medium text-danger' : 'text-ink-2'}`}>{whenText(inv, status, today)}</span>
+                </div>
+                <p className="num hidden text-[13px] text-ink-2 lg:block">{formatDate(inv.issueDate)}</p>
+                <p className="order-2 text-right lg:order-none">
+                  <Figure className="text-[17px]">{money(total, inv.currency, { code: false })}</Figure>
+                  <span className="num ml-1 text-[11px] text-ink-3">{inv.currency}</span>
+                </p>
+                <div className="relative z-10 order-4 col-span-2 flex flex-wrap items-center gap-1.5 empty:hidden lg:order-none lg:empty:flex lg:col-span-1 lg:w-[212px] lg:justify-end">
+                  {inv.status === 'sent' && (
+                    <>
+                      <button type="button" className="btn-secondary min-h-9 px-3 text-[13px]" onClick={() => remind(inv)} aria-label={`Copy a payment reminder for ${inv.number}`}>
+                        <Icon name="copy" className="size-3.5" /> Reminder
+                      </button>
+                      <button type="button" className="btn-secondary min-h-9 px-3 text-[13px]" onClick={() => pay(inv)} aria-label={`Mark ${inv.number} as paid today`}>
+                        <Icon name="check" className="size-3.5" /> Paid
+                      </button>
+                    </>
+                  )}
+                  {inv.status === 'draft' && (
+                    <a href={`#/invoices/${inv.id}`} className="btn-secondary min-h-9 px-3 text-[13px]" aria-label={`Finish ${inv.number}`}>
+                      <Icon name="edit" className="size-3.5" /> Finish
                     </a>
-                    <p className="truncate text-sm text-indigo-200/80">{inv.billToName || '—'}</p>
-                  </div>
-                  <p className="font-semibold tabular-nums text-white">{money(total, inv.currency)}</p>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-indigo-300/70">
-                  <StatusBadge status={status} detail={status === 'overdue' ? `${daysOverdue(inv, today)}d late` : undefined} />
-                  <span>Due {formatDate(dueDate(inv), true)}</span>
-                  {inv.status !== 'draft' && <span>· {daysOutstanding(inv, today)} days {inv.status === 'paid' ? 'to pay' : 'out'}</span>}
-                </div>
-                <div className="mt-3">
-                  <RowActions inv={inv} onRemind={remind} onPay={pay} />
+                  )}
                 </div>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
+      <p className="mt-4 text-[13px] text-ink-3">
+        Totals are in {R}
+        {invoices.some((i) => i.currency !== R) ? ` at ${profile.cadPerUsd} CAD per USD` : ''}. Reminders are copied to your clipboard; nothing is sent from Payout.
+      </p>
     </>
-  );
-}
-
-function RowActions({ inv, onRemind, onPay }: { inv: Invoice; onRemind: (i: Invoice) => void; onPay: (i: Invoice) => void }) {
-  return (
-    <div className="flex flex-wrap items-center justify-start gap-1 lg:flex-nowrap lg:justify-end">
-      {inv.status === 'sent' && (
-        <>
-          <button type="button" className="btn-ghost min-h-8 px-2.5 py-1 text-xs" onClick={() => onRemind(inv)} aria-label={`Copy friendly reminder for ${inv.number}`}>
-            <Icon name="copy" className="size-3.5" /> Reminder
-          </button>
-          <button type="button" className="btn-ghost min-h-8 px-2.5 py-1 text-xs" onClick={() => onPay(inv)} aria-label={`Mark ${inv.number} as paid today`}>
-            <Icon name="check" className="size-3.5" /> Paid
-          </button>
-        </>
-      )}
-      <a href={`#/invoices/${inv.id}`} className="btn-ghost min-h-8 px-2.5 py-1 text-xs" aria-label={`Open ${inv.number}`}>
-        Open
-      </a>
-    </div>
-  );
-}
-
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: 'good' | 'bad' }) {
-  return (
-    <div className={`card p-4 ${tone === 'bad' ? 'border-rose-400/30' : ''}`}>
-      <p className="text-xs font-medium uppercase tracking-wider text-indigo-300/70">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${tone === 'bad' ? 'text-rose-200' : tone === 'good' ? 'text-emerald-200' : 'text-white'}`}>{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-indigo-300/60">{sub}</p>}
-    </div>
   );
 }

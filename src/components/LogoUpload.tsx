@@ -38,41 +38,58 @@ export default function LogoUpload({ compact = false }: { compact?: boolean }) {
   const id = useId();
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <div className={`grid shrink-0 place-items-center overflow-hidden rounded-xl border border-dashed border-white/15 bg-white ${compact ? 'size-12' : 'size-16'}`}>
+    <div className="flex flex-wrap items-center gap-4">
+      <div
+        className={`grid shrink-0 place-items-center overflow-hidden rounded-[10px] ${
+          logo ? 'border border-line bg-white' : 'border border-dashed border-line-strong bg-paper'
+        } ${compact ? 'size-12' : 'size-16'}`}
+      >
         {logo ? (
-          <img src={logo} alt="Your logo" className="max-h-full max-w-full object-contain p-1" />
+          <img src={logo} alt="Your logo" className="max-h-full max-w-full object-contain p-1.5" />
         ) : (
-          <span className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Logo</span>
+          <Icon name="upload" className="size-4 text-ink-3" />
         )}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <input
-          ref={input}
-          id={id}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
-          className="sr-only"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (!file) return;
-            try {
-              setProfile({ logoDataUrl: await toDataUrl(file) });
-              toast('Logo saved on this device');
-            } catch (err) {
-              toast((err as Error).message, 'error');
-            }
-          }}
-        />
-        <button type="button" className="btn-ghost" onClick={() => input.current?.click()}>
-          <Icon name="upload" /> {logo ? 'Replace logo' : 'Upload logo'}
-        </button>
-        {logo && (
-          <button type="button" className="btn-ghost" onClick={() => setProfile({ logoDataUrl: null })}>
-            Remove
+      <div className="min-w-0">
+        <div className="flex flex-wrap gap-2">
+          <input
+            ref={input}
+            id={id}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (!file) return;
+              try {
+                setProfile({ logoDataUrl: await toDataUrl(file) });
+                toast('Logo saved. It prints at the top of every invoice.');
+              } catch (err) {
+                toast((err as Error).message, { tone: 'error' });
+              }
+            }}
+          />
+          <button type="button" className="btn-secondary" onClick={() => input.current?.click()}>
+            {logo ? 'Replace logo' : 'Upload logo'}
           </button>
-        )}
+          {logo && (
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={() => {
+                const prev = logo;
+                setProfile({ logoDataUrl: null });
+                toast('Logo removed', { action: { label: 'Undo', run: () => useStore.getState().setProfile({ logoDataUrl: prev }) } });
+              }}
+            >
+              Remove
+            </button>
+          )}
+        </div>
+        {!compact && <p className="mt-1.5 text-[12px] text-ink-3">PNG, JPG or SVG. Large images are scaled down to keep storage light.</p>}
       </div>
     </div>
   );

@@ -91,6 +91,8 @@ export interface Invoice {
   issueDate: string;
   terms: Terms;
   currency: Currency;
+  /** client PO / reference number shown on the invoice */
+  poNumber: string;
   lineItems: LineItem[];
   taxLabel: string;
   taxPct: number;
@@ -116,6 +118,10 @@ export interface Profile {
   defaultTaxLabel: string;
   defaultTaxPct: number;
   paymentInstructions: string;
+  /** e.g. EIN, GST/HST number; shown under your address */
+  taxId: string;
+  /** standard terms printed on every invoice */
+  invoiceTerms: string;
   reportingCurrency: Currency;
   /** how many CAD one USD buys; used only for dashboard roll-ups */
   cadPerUsd: number;

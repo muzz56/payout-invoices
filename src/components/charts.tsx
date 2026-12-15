@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 /*
- * Hand-rolled SVG charts. Colors validated for CVD separation and 3:1 contrast on the
- * dark surface (#0e0c26). Every chart has hover/focus tooltips and a table view.
+ * Hand-rolled SVG charts. Series colors are theme tokens, validated for CVD separation and
+ * 3:1 contrast on both the light and dark surfaces (docs/DESIGN-NOTES.md). Every chart has hover/focus tooltips and a table view.
  */
-export const SERIES = { paid: '#338ced', outstanding: '#e76624', single: '#818cf8' } as const;
+export const SERIES = { paid: 'var(--chart-paid)', outstanding: 'var(--chart-owed)', single: 'var(--chart-paid)' } as const;
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -50,7 +50,7 @@ function Tooltip({ tip }: { tip: Tip | null }) {
   return (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-10 min-w-36 -translate-x-1/2 -translate-y-full rounded-lg border border-white/10 bg-ink-800 px-3 py-2 text-xs text-indigo-50 shadow-xl"
+      className="pointer-events-none absolute z-10 min-w-40 -translate-x-1/2 -translate-y-full rounded-[8px] border border-line bg-surface px-3 py-2 text-[12px] text-ink shadow-pop"
       style={{ left: tip.x, top: tip.y - 8 }}
     >
       {tip.content}
@@ -64,7 +64,9 @@ export function ChartCard({
   legend,
   table,
   children,
+  className = '',
 }: {
+  className?: string;
   title: string;
   subtitle?: string;
   legend?: { label: string; color: string }[];
@@ -73,19 +75,19 @@ export function ChartCard({
 }) {
   const id = useId();
   return (
-    <section className="card flex h-full flex-col p-4 sm:p-5" aria-labelledby={id}>
-      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+    <section className={`panel flex h-full flex-col p-5 sm:p-6 ${className}`} aria-labelledby={id}>
+      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id={id} className="font-semibold text-white">
+          <h2 id={id} className="text-[15px] font-semibold text-ink">
             {title}
           </h2>
-          {subtitle && <p className="text-xs text-indigo-300/70">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-[13px] text-ink-3">{subtitle}</p>}
         </div>
         {legend && (
-          <ul className="flex flex-wrap gap-3 text-xs text-indigo-100" aria-label="Legend">
+          <ul className="flex flex-wrap gap-4 text-[12px] text-ink-2" aria-label="Legend">
             {legend.map((l) => (
               <li key={l.label} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2.5 rounded-sm" style={{ background: l.color }} />
+                <span aria-hidden="true" className="size-2.5 rounded-[3px]" style={{ background: l.color }} />
                 {l.label}
               </li>
             ))}
@@ -93,11 +95,11 @@ export function ChartCard({
         )}
       </div>
       <div className="flex-1">{children}</div>
-      <details className="mt-3 text-xs text-indigo-200/80">
-        <summary className="cursor-pointer select-none rounded text-indigo-300 hover:text-white">Show as table</summary>
+      <details className="group mt-4 border-t border-line pt-3 text-[12px] text-ink-2">
+        <summary className="inline-flex min-h-8 cursor-pointer items-center rounded-[4px] font-medium text-ink-2 select-none hover:text-ink">View as table</summary>
         <div className="mt-2 max-h-56 overflow-auto">
-          <table className="w-full text-left tabular-nums">
-            <thead className="text-indigo-300/70">
+          <table className="num w-full text-left">
+            <thead className="text-ink-3">
               <tr>
                 {table.head.map((h, i) => (
                   <th key={h} scope="col" className={`py-1 pr-3 font-medium ${i ? 'text-right' : ''}`}>
@@ -108,7 +110,7 @@ export function ChartCard({
             </thead>
             <tbody>
               {table.rows.map((r, i) => (
-                <tr key={i} className="border-t border-white/5">
+                <tr key={i} className="border-t border-line">
                   {r.map((c, j) => (
                     <td key={j} className={`py-1 pr-3 ${j ? 'text-right' : ''}`}>
                       {c}
@@ -150,7 +152,7 @@ export function StackedBars({
   const [ref, width] = useWidth<HTMLDivElement>();
   const [tip, setTip] = useState<Tip | null>(null);
   const [active, setActive] = useState<number | null>(null);
-  const m = { top: 10, right: 4, bottom: 22, left: 44 };
+  const m = { top: 10, right: 4, bottom: 24, left: 48 };
   const w = Math.max(0, width - m.left - m.right);
   const h = height - m.top - m.bottom;
   const max = niceMax(Math.max(0, ...data.map((d) => d.values.reduce((a, b) => a + b, 0))));
@@ -171,7 +173,7 @@ export function StackedBars({
           {series.map((s, si) => (
             <p key={s.label} className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="size-2 rounded-sm" style={{ background: s.color }} />
+                <span aria-hidden="true" className="size-2 rounded-[2px]" style={{ background: s.color }} />
                 {s.label}
               </span>
               <span className="tabular-nums">{format(d.values[si] ?? 0)}</span>
@@ -193,8 +195,8 @@ export function StackedBars({
           <g transform={`translate(${m.left},${m.top})`}>
             {ticks.map((t) => (
               <g key={t} transform={`translate(0,${y(t)})`}>
-                <line x2={w} stroke="rgb(255 255 255 / 0.07)" />
-                <text x={-8} dy="0.32em" textAnchor="end" className="fill-indigo-300/60 text-[10px] tabular-nums">
+                <line x2={w} stroke="var(--line)" />
+                <text x={-8} dy="0.32em" textAnchor="end" className="num fill-ink-3 text-[11px]">
                   {formatAxis(t)}
                 </text>
               </g>
@@ -218,7 +220,7 @@ export function StackedBars({
                 >
                   {/* oversized hit target */}
                   <rect x={band * i} y={0} width={band} height={h} fill="transparent" />
-                  {active === i && <rect x={band * i + 1} y={0} width={band - 2} height={h} rx={4} fill="rgb(255 255 255 / 0.04)" />}
+                  {active === i && <rect x={band * i + 1} y={0} width={band - 2} height={h} rx={4} fill="var(--surface-2)" />}
                   {d.values.map((v, si) => {
                     if (v <= 0) return null;
                     const top = y(acc + v);
@@ -232,16 +234,16 @@ export function StackedBars({
                       <rect key={si} x={x} y={top + gap} width={barW} height={Math.max(0, bh - gap * 2)} fill={series[si]?.color} />
                     );
                   })}
-                  {total === 0 && <line x1={x} x2={x + barW} y1={h} y2={h} stroke="rgb(255 255 255 / 0.15)" strokeWidth={2} />}
+                  {total === 0 && <line x1={x} x2={x + barW} y1={h} y2={h} stroke="var(--line-strong)" strokeWidth={2} />}
                   {i % showEvery === 0 && (
-                    <text x={band * i + band / 2} y={h + 15} textAnchor="middle" className="fill-indigo-300/70 text-[10px]">
+                    <text x={band * i + band / 2} y={h + 16} textAnchor="middle" className="fill-ink-3 text-[11px]">
                       {d.label}
                     </text>
                   )}
                 </g>
               );
             })}
-            <line x2={w} y1={h} y2={h} stroke="rgb(255 255 255 / 0.2)" />
+            <line x2={w} y1={h} y2={h} stroke="var(--line-strong)" />
           </g>
         </svg>
       )}
@@ -269,7 +271,7 @@ export function HBars({
 }) {
   const [ref, width] = useWidth<HTMLDivElement>();
   const [tip, setTip] = useState<Tip | null>(null);
-  const row = 30;
+  const row = 32;
   const labelW = Math.min(132, Math.max(84, width * 0.32));
   const valueW = 64;
   const m = { top: reference ? 18 : 4, bottom: 4 };
@@ -307,12 +309,12 @@ export function HBars({
                   onBlur={() => setTip(null)}
                   className="group cursor-default outline-none"
                 >
-                  <rect x={-labelW} y={0} width={width} height={row} fill="transparent" className="group-hover:fill-white/[0.03] group-focus:fill-white/[0.05]" />
-                  <text x={-10} y={row / 2} dy="0.32em" textAnchor="end" className="fill-indigo-100 text-[12px]">
+                  <rect x={-labelW} y={0} width={width} height={row} fill="transparent" className="group-hover:fill-surface-2 group-focus:fill-surface-2" />
+                  <text x={-10} y={row / 2} dy="0.32em" textAnchor="end" className="fill-ink-2 text-[12px]">
                     {d.label.length > 18 ? `${d.label.slice(0, 17)}…` : d.label}
                   </text>
                   <path d={barPath(0, 7, Math.max(2, x(d.value)), row - 14, 4, true)} fill={color} />
-                  <text x={x(d.value) + 6} y={row / 2} dy="0.32em" className="fill-indigo-200 text-[11px] tabular-nums">
+                  <text x={x(d.value) + 6} y={row / 2} dy="0.32em" className="num fill-ink text-[12px] font-medium">
                     {format(d.value)}
                   </text>
                 </g>
@@ -320,8 +322,8 @@ export function HBars({
             })}
             {reference && reference.value > 0 && (
               <g aria-hidden="true">
-                <line x1={x(reference.value)} x2={x(reference.value)} y1={-6} y2={h} stroke="rgb(255 255 255 / 0.55)" strokeDasharray="3 3" />
-                <text x={x(reference.value)} y={-8} textAnchor="middle" className="fill-indigo-200 text-[10px]">
+                <line x1={x(reference.value)} x2={x(reference.value)} y1={-6} y2={h} stroke="var(--ink-2)" strokeDasharray="3 3" />
+                <text x={x(reference.value)} y={-9} textAnchor="middle" className="fill-ink-2 text-[11px]">
                   {reference.label}
                 </text>
               </g>

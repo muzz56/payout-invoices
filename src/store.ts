@@ -5,6 +5,7 @@ import { STAGES } from './types';
 import { DEFAULT_PROFILE, buildSampleData } from './lib/sample';
 import { blankInvoice, formatInvoiceNumber, invoiceFromDeal } from './lib/calc';
 import { todayISO, uid } from './lib/format';
+import { sanitizeDeal, sanitizeInvoice, sanitizeProfile } from './lib/io';
 
 interface Actions {
   upsertDeal: (deal: Deal) => void;
@@ -172,16 +173,19 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'payout-data',
-      version: 1,
+      version: 2,
+      // field additions are handled by the sanitizing merge below
+      migrate: (persisted) => persisted as AppData,
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ deals: s.deals, invoices: s.invoices, profile: s.profile }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppData>;
         return {
           ...current,
-          deals: Array.isArray(p.deals) ? p.deals : current.deals,
-          invoices: Array.isArray(p.invoices) ? p.invoices : current.invoices,
-          profile: { ...DEFAULT_PROFILE, ...(p.profile ?? {}) },
+          // run saved data through the same validation as imports, so older saves gain new fields
+          deals: Array.isArray(p.deals) ? p.deals.map(sanitizeDeal).filter((d): d is Deal => !!d) : current.deals,
+          invoices: Array.isArray(p.invoices) ? p.invoices.map(sanitizeInvoice).filter((i): i is Invoice => !!i) : current.invoices,
+          profile: p.profile ? sanitizeProfile(p.profile) : { ...DEFAULT_PROFILE },
         };
       },
     },
