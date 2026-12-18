@@ -153,9 +153,7 @@ export default function Dashboard() {
     ...stats.toInvoice.map((d) => ({
       key: d.id,
       pill: (
-        <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-warning-soft px-2 text-[12px] font-medium text-warning">
-          <Icon name="invoice" className="size-3.5" /> Not invoiced
-        </span>
+        <span className="stamp text-warning">Not invoiced</span>
       ),
       name: d.brand,
       meta: `Delivered, live ${relativeDay(d.dueDate, today)}`,
@@ -236,7 +234,7 @@ export default function Dashboard() {
         {earned + outstanding > 0 && (
           <div className="border-t border-line px-4 py-4 sm:px-6">
             <div
-              className="flex h-2 gap-0.5 overflow-hidden rounded-full"
+              className="flex h-2 gap-0.5 overflow-hidden rounded-[1px]"
               role="img"
               aria-label={`Of ${fmt(earned + outstanding)} invoiced: ${fmt(earned)} paid, ${fmt(outstanding)} outstanding`}
             >
@@ -427,24 +425,24 @@ function Welcome() {
 
       {/* composed preview of the product, not an illustration */}
       <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-[460px] select-none sm:block">
-        <div className="rounded-[14px] border border-line bg-surface-2 p-4">
+        <div className="rounded-[4px] border border-line bg-surface-2 p-4">
           <p className="eyebrow mb-3 flex items-center gap-2">
             <span className="size-2 rounded-full bg-info" /> Contracted <span className="num ml-auto normal-case">$4,700</span>
           </p>
-          <div className="rounded-[10px] border border-line bg-surface p-3.5 shadow-card">
-            <div className="flex items-baseline justify-between gap-2">
+          <div className="index-card rounded-[2px] border border-line p-3.5 shadow-card">
+            <div className="index-card-head -mx-3.5 mb-1.5 flex items-baseline justify-between gap-2 px-3.5 pb-1.5">
               <p className="font-semibold">Lumen Oat Co.</p>
               <Figure className="text-[15px]">$4,700</Figure>
             </div>
             <p className="text-[13px] text-ink-2">Protein oats launch</p>
             <p className="mt-2 text-[12px] text-ink-2">1× YouTube integration · 1× TikTok 60s</p>
             <div className="mt-3 flex gap-1.5 text-[11px]">
-              <span className="rounded-full bg-surface-2 px-2 py-0.5 text-ink-2">Live in 20 days</span>
-              <span className="rounded-full bg-warning-soft px-2 py-0.5 text-warning">Exclusive 30d</span>
+              <span className="rounded-[2px] bg-surface-2 px-2 py-0.5 text-ink-2">Live in 20 days</span>
+              <span className="rounded-[2px] bg-warning-soft px-2 py-0.5 text-warning">Exclusive 30d</span>
             </div>
           </div>
         </div>
-        <div className="relative -mt-6 ml-10 rotate-[1.5deg] rounded-[6px] border border-[#e3dac9] bg-white p-5 text-[#17140f] shadow-lift sm:ml-16">
+        <div className="relative -mt-6 ml-10 rotate-[1.5deg] rounded-[2px] border border-[#e3dac9] bg-white p-5 text-[#17140f] shadow-lift sm:ml-16">
           <div className="flex items-start justify-between">
             <span className="font-display text-[20px] font-semibold tracking-[-0.02em]">Invoice</span>
             <span className="num text-[11px] text-[#5a5244]">RMT-2026-019</span>

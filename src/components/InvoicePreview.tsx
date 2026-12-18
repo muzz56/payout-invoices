@@ -1,6 +1,7 @@
 import type { Invoice, Profile } from '../types';
 import { dueDate, invoiceTotals, lineTotal } from '../lib/calc';
 import { formatDate, money, pct } from '../lib/format';
+import { useChangedSinceMount } from './ui';
 
 /*
  * The invoice document. It is always printed on white, so it uses fixed "paper" colors
@@ -31,12 +32,14 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
   const items = invoice.lineItems.filter((li) => li.description.trim() || li.unitPrice);
   const due = dueDate(invoice);
   const paid = invoice.status === 'paid';
+  const justPaid = useChangedSinceMount(paid) && paid;
 
   return (
     <div className="@container">
+      <div className="sheet-stack mx-auto w-full max-w-[816px]">
       <article
         aria-label={`Invoice ${invoice.number} as it will print`}
-        className="print-area relative mx-auto flex w-full max-w-[816px] flex-col bg-white px-6 pt-8 pb-6 text-[12.5px] leading-[1.55] shadow-lift @md:aspect-[8.5/11] @md:px-10 @md:pt-12 @md:pb-10 @2xl:px-14 @2xl:pt-14"
+        className="print-area sheet relative mx-auto flex w-full max-w-[816px] flex-col bg-white px-6 pt-8 pb-6 text-[12.5px] leading-[1.55] @md:aspect-[8.5/11] @md:px-10 @md:pt-12 @md:pb-10 @2xl:px-14 @2xl:pt-14"
         style={{ color: C.ink, borderTop: `4px solid ${C.brand}` }}
       >
         {/* letterhead */}
@@ -98,6 +101,18 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
                 {c}
               </span>
             </p>
+            {paid && (
+              <p aria-hidden="true" className="mt-2 mb-1">
+                {/* the rubber stamp; the text line below says the same for screen readers */}
+                <span
+                  key={invoice.paidAt}
+                  className={`stamp h-8 border-2 px-3 text-[15px] -rotate-6 ${justPaid ? 'animate-stamp' : ''}`}
+                  style={{ color: C.success }}
+                >
+                  Paid
+                </span>
+              </p>
+            )}
             {paid ? (
               <p className="mt-1 inline-flex items-center gap-1.5 font-medium" style={{ color: C.success }}>
                 <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
@@ -215,6 +230,7 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
           <span className="num">{invoice.number} · Page 1 of 1</span>
         </footer>
       </article>
+      </div>
     </div>
   );
 }

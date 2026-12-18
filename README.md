@@ -44,6 +44,10 @@ Payout has its own identity rather than a stock dashboard look: ink black on cre
 - Hand-rolled, responsive SVG charts with hover and focus tooltips and a table view for each
 - GitHub Pages, served from the `gh-pages` branch
 
+## Design: paper and document
+
+Invoicing should feel like real paperwork. Fraunces headings over Instrument Sans with tabular figures for money; warm paper in light, espresso in dark (the default), with a pre-rendered grain tile rather than a live filter. Invoices are sheets on a small stack that lift on hover, status is a rubber stamp that comes down once when it changes, pipeline stages are file folders holding index cards, buttons are square ink outlines with a pressed state, and moving between screens turns the page (View Transitions where supported). Motion is transform and opacity only.
+
 ## Accessibility and polish
 
 - Responsive from 360px phones to wide desktops (bottom tab bar on phones, swipeable pipeline columns, Edit/Preview switch on the invoice screen).

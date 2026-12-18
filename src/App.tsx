@@ -56,7 +56,7 @@ export default function App() {
 
   const badge = (href: string) =>
     href === '#/invoices' && counts.overdue ? (
-      <span className="num ml-auto rounded-full bg-danger-soft px-1.5 text-[12px] font-semibold text-danger" aria-label={`${counts.overdue} overdue`}>
+      <span className="num ml-auto rounded-[2px] bg-danger-soft px-1.5 text-[12px] font-semibold text-danger" aria-label={`${counts.overdue} overdue`}>
         {counts.overdue}
       </span>
     ) : href === '#/pipeline' && counts.open ? (
@@ -73,14 +73,14 @@ export default function App() {
           e.preventDefault();
           mainRef.current?.focus();
         }}
-        className="no-print sr-only z-50 rounded-[6px] bg-ink px-4 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:inline-flex focus:min-h-11 focus:items-center"
+        className="no-print sr-only z-50 rounded-[2px] bg-ink px-4 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:inline-flex focus:min-h-11 focus:items-center"
       >
         Skip to content
       </a>
 
       {/* desktop sidebar */}
       <aside className="no-print sticky top-0 hidden h-dvh flex-col border-r border-line bg-paper px-4 pt-6 pb-5 lg:flex">
-        <a href="#/" className="mb-8 rounded-[6px] px-2" aria-label="Payout overview">
+        <a href="#/" className="mb-8 rounded-[2px] px-2" aria-label="Payout overview">
           <Wordmark />
         </a>
         <nav aria-label="Main">
@@ -92,8 +92,8 @@ export default function App() {
                   <a
                     href={n.href}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex h-9 items-center gap-2.5 rounded-[6px] px-2.5 text-[14px] font-medium transition-colors duration-150 ${
-                      active ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                    className={`flex h-9 items-center gap-2.5 rounded-r-[2px] px-2.5 text-[14px] font-medium ${
+                      active ? 'bg-surface text-ink shadow-[inset_2px_0_0_var(--ink),0_1px_0_rgb(var(--shadow-color)/0.06)]' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
                     }`}
                   >
                     <Icon name={n.icon} className={`size-4 ${active ? 'text-brand-strong' : ''}`} />
@@ -107,7 +107,7 @@ export default function App() {
         </nav>
 
         <div className="mt-auto space-y-4">
-          <div className="rounded-[10px] border border-line p-3 text-[12px] leading-[18px] text-ink-2">
+          <div className="rounded-[3px] border border-line p-3 text-[12px] leading-[18px] text-ink-2">
             <p className="flex items-center gap-1.5 font-medium text-ink">
               <Icon name="lock" className="size-3.5" /> Stays on this device
             </p>
@@ -127,7 +127,7 @@ export default function App() {
         {/* tablet / phone top bar */}
         <header className="no-print sticky top-0 z-30 border-b border-line bg-paper lg:hidden">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
-            <a href="#/" className="-my-1.5 flex min-h-11 items-center rounded-[6px]" aria-label="Payout overview">
+            <a href="#/" className="-my-1.5 flex min-h-11 items-center rounded-[2px]" aria-label="Payout overview">
               <Wordmark />
             </a>
             <nav aria-label="Main" className="ml-auto hidden sm:block">
@@ -139,13 +139,13 @@ export default function App() {
                       <a
                         href={n.href}
                         aria-current={active ? 'page' : undefined}
-                        className={`flex h-9 items-center gap-2 rounded-[6px] px-3 text-[14px] font-medium ${
-                          active ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2 hover:text-ink'
+                        className={`flex h-9 items-center gap-2 px-3 text-[14px] font-medium ${
+                          active ? 'text-ink shadow-[inset_0_-2px_0_var(--ink)]' : 'text-ink-2 hover:text-ink hover:shadow-[inset_0_-2px_0_var(--line-strong)]'
                         }`}
                       >
                         {n.label}
                         {n.href === '#/invoices' && counts.overdue > 0 && (
-                          <span className="num rounded-full bg-danger-soft px-1.5 text-[12px] font-semibold text-danger">{counts.overdue}</span>
+                          <span className="num rounded-[2px] bg-danger-soft px-1.5 text-[12px] font-semibold text-danger">{counts.overdue}</span>
                         )}
                       </a>
                     </li>
@@ -163,7 +163,7 @@ export default function App() {
           id="main"
           ref={mainRef}
           tabIndex={-1}
-          className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-6 pb-28 outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pt-10 lg:pb-16 print:max-w-none print:p-0"
+          className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-6 pb-28 outline-none [view-transition-name:page] sm:px-6 sm:pt-8 lg:px-10 lg:pt-10 lg:pb-16 print:max-w-none print:p-0"
         >
           <Suspense fallback={null}>
             {route.view === 'dashboard' && <Dashboard />}
@@ -195,12 +195,12 @@ export default function App() {
                 <a
                   href={n.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-ink' : 'text-ink-3'}`}
+                  className={`relative flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${active ? 'text-ink shadow-[inset_0_2px_0_var(--ink)]' : 'text-ink-3'}`}
                 >
                   <Icon name={n.icon} className={`size-5 ${active ? 'text-brand-strong' : ''}`} />
                   {n.short}
                   {n.href === '#/invoices' && counts.overdue > 0 && (
-                    <span className="num absolute top-2 left-[calc(50%+6px)] rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-surface">
+                    <span className="num absolute top-2 left-[calc(50%+6px)] rounded-[2px] bg-danger px-1 text-[10px] leading-4 font-semibold text-surface">
                       {counts.overdue}
                     </span>
                   )}

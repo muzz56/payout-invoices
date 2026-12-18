@@ -37,9 +37,17 @@ export function preloadView(view: Route['view']): Promise<void> {
   return (PRELOAD[view]?.() ?? Promise.resolve()).catch(() => {});
 }
 
-/** Fetch every other screen while the browser is idle. */
+/**
+ * Fetch every other screen once the page has loaded and painted, while the browser is idle,
+ * so the extra code never competes with the first screen.
+ */
 export function prefetchViews() {
   const run = () => Object.values(PRELOAD).forEach((load) => load().catch(() => {}));
-  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 });
-  else setTimeout(run, 1500);
+  const later = () =>
+    setTimeout(() => {
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+      else run();
+    }, 1200);
+  if (document.readyState === 'complete') later();
+  else window.addEventListener('load', later, { once: true });
 }

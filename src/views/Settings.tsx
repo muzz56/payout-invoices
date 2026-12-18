@@ -220,7 +220,7 @@ export default function Settings() {
             </button>
           </div>
 
-          <div className="mt-5 rounded-[10px] border border-dashed border-line-strong p-4">
+          <div className="mt-5 rounded-[3px] border border-dashed border-line-strong p-4">
             <input
               ref={fileRef}
               type="file"
@@ -245,7 +245,7 @@ export default function Settings() {
             <div role="status" aria-live="polite">
               {result && (
                 <p
-                  className={`mt-3 flex items-start gap-2 rounded-[8px] px-3 py-2 text-[13px] ${
+                  className={`mt-3 flex items-start gap-2 rounded-[3px] px-3 py-2 text-[13px] ${
                     result.tone === 'ok' ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
                   }`}
                 >

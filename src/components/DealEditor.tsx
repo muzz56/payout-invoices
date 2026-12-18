@@ -148,7 +148,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
           <legend className="mb-3 text-[15px] font-semibold text-ink">Deliverables</legend>
           <ul className="space-y-3">
             {draft.deliverables.map((d, i) => (
-              <li key={d.id} className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-[10px] border border-line p-2.5 sm:grid-cols-[4.5rem_8.5rem_1fr_7.5rem_auto] sm:items-end sm:border-0 sm:p-0">
+              <li key={d.id} className="grid grid-cols-[4.5rem_1fr] gap-2 rounded-[3px] border border-line p-2.5 sm:grid-cols-[4.5rem_8.5rem_1fr_7.5rem_auto] sm:items-end sm:border-0 sm:p-0">
                 <Field label={`Qty #${i + 1}`}>
                   {(id) => <NumberInput id={id} value={d.qty} min={0} step={1} onChange={(n) => setItem(d.id, { qty: Math.round(n) })} />}
                 </Field>
@@ -233,7 +233,7 @@ export default function DealEditor({ deal, onClose }: { deal: Deal | null; onClo
           </Field>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 rounded-[10px] border border-line bg-paper px-4 py-3" aria-live="polite">
+        <div className="grid grid-cols-2 gap-4 rounded-[3px] border border-line bg-paper px-4 py-3" aria-live="polite">
           <p>
             <span className="eyebrow block">Deal value</span>
             <span className="font-display num mt-1 block text-[22px] font-medium tracking-[-0.02em] text-ink">{money(dealGross(draft), draft.currency)}</span>

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { turnPage } from './pageTurn';
 
 export type Route =
   | { view: 'dashboard' }
@@ -21,13 +22,33 @@ export function parseRoute(hash: string): Route {
   }
 }
 
+// The rendered route lags the URL by one step so a screen change can run as a page turn:
+// the old page is captured first, then the new one renders.
+const ORDER: Route['view'][] = ['dashboard', 'pipeline', 'invoices', 'invoice', 'settings'];
+let current = window.location.hash;
+const listeners = new Set<() => void>();
+
+window.addEventListener('hashchange', () => {
+  const next = window.location.hash;
+  if (next === current) return;
+  const from = parseRoute(current).view;
+  const to = parseRoute(next).view;
+  const apply = () => {
+    current = next;
+    listeners.forEach((l) => l());
+  };
+  turnPage(apply, ORDER.indexOf(to) < ORDER.indexOf(from) ? 'back' : 'forward');
+});
+
 const subscribe = (cb: () => void) => {
-  window.addEventListener('hashchange', cb);
-  return () => window.removeEventListener('hashchange', cb);
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
 };
 
 export function useRoute() {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash);
+  const hash = useSyncExternalStore(subscribe, () => current);
   return parseRoute(hash);
 }
 

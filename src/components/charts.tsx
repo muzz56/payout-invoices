@@ -50,7 +50,7 @@ function Tooltip({ tip }: { tip: Tip | null }) {
   return (
     <div
       role="presentation"
-      className="pointer-events-none absolute z-10 min-w-40 -translate-x-1/2 -translate-y-full rounded-[8px] border border-line bg-surface px-3 py-2 text-[12px] text-ink shadow-pop"
+      className="pointer-events-none absolute z-10 min-w-40 -translate-x-1/2 -translate-y-full rounded-[3px] border border-line bg-surface px-3 py-2 text-[12px] text-ink shadow-pop"
       style={{ left: tip.x, top: tip.y - 8 }}
     >
       {tip.content}

@@ -37,6 +37,10 @@
   --chart-paid: #008f80;
   --chart-owed: #d9622b;
   --shadow-color: 38 28 12;
+  /* paper: index-card rules and a pre-rendered grain tile (no live filters) */
+  --rule: rgb(45 106 159 / 0.1);
+  --rule-head: rgb(179 38 30 / 0.34);
+  --grain: url('./assets/grain-light.png');
   color-scheme: light;
 }
 
@@ -65,6 +69,9 @@
   --chart-paid: #14ab9b;
   --chart-owed: #e56a35;
   --shadow-color: 0 0 0;
+  --rule: rgb(126 179 230 / 0.055);
+  --rule-head: rgb(242 134 124 / 0.3);
+  --grain: url('./assets/grain-dark.png');
   color-scheme: dark;
 }
 
@@ -97,14 +104,17 @@
   --color-chart-paid: var(--chart-paid);
   --color-chart-owed: var(--chart-owed);
 
-  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.06), 0 0 0 1px rgb(var(--shadow-color) / 0.02);
+  --shadow-card: 0 1px 0 rgb(var(--shadow-color) / 0.07), 0 1px 3px rgb(var(--shadow-color) / 0.05);
   --shadow-lift: 0 18px 36px -14px rgb(var(--shadow-color) / 0.38), 0 2px 6px rgb(var(--shadow-color) / 0.08);
   --shadow-pop: 0 24px 48px -16px rgb(var(--shadow-color) / 0.35), 0 0 0 1px rgb(var(--shadow-color) / 0.06);
 
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-paper: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-stamp: cubic-bezier(0.55, 0, 0.75, 0.2);
 
   --animate-rise: rise 200ms var(--ease-out-soft);
   --animate-sheet: sheet 220ms var(--ease-out-soft);
+  --animate-stamp: stamp-in 200ms var(--ease-stamp) both;
   --animate-lift: lift 160ms var(--ease-out-soft) forwards;
 }
 
@@ -118,6 +128,16 @@
   from {
     opacity: 0;
     transform: translateY(24px);
+  }
+}
+/* A rubber stamp comes down once: larger and turned, then flat on the paper. */
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-9deg);
+  }
+  60% {
+    opacity: 1;
   }
 }
 /* Card motion is transform and opacity only, so it stays on the compositor:
@@ -175,6 +195,11 @@
   body {
     @apply bg-paper font-sans text-[14px] leading-[1.5] text-ink antialiased;
     min-width: 320px;
+    background-size: 160px 160px;
+  }
+  /* The grain is decoration: it is attached after load (main.tsx), so it never delays the first paint. */
+  :root.paper-grain body {
+    background-image: var(--grain);
   }
   ::selection {
     background: var(--brand-soft);
@@ -215,40 +240,75 @@
   color: var(--ink-3);
 }
 
-/* ---------- surfaces ---------- */
+/* ---------- surfaces: paper, square-cornered ---------- */
 @utility panel {
-  border-radius: 14px;
+  border-radius: 3px;
   border: 1px solid var(--line);
   background: var(--surface);
+  box-shadow: 0 1px 0 rgb(var(--shadow-color) / 0.06);
+}
+/* a ruled double line under page titles, like a letterhead */
+@utility letterhead-rule {
+  border-bottom: 3px double var(--line-strong);
+}
+/* index card: faint blue lines; its title row carries the red head rule (index-card-head) */
+@utility index-card {
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 21px, var(--rule) 21px 22px);
+  background-position: 0 6px;
+}
+@utility index-card-head {
+  border-bottom: 1px solid var(--rule-head);
+}
+/* rubber stamp status: ink outline, capitals, set down slightly askew */
+@utility stamp {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  font-size: 10.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -1.5deg;
 }
 
 /* ---------- controls ---------- */
 @utility field {
-  @apply block min-h-11 w-full rounded-[6px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink transition-[border-color,box-shadow] duration-150 fine:min-h-10 placeholder:text-ink-3 hover:border-ink-3 focus:border-brand-strong focus:shadow-[0_0_0_3px_var(--brand-soft)] focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2;
+  @apply block min-h-11 w-full rounded-[2px] border border-line-strong bg-surface px-3 py-2 text-[14px] text-ink fine:min-h-10 placeholder:text-ink-3 hover:border-ink-3 focus:border-brand-strong focus:shadow-[0_0_0_3px_var(--brand-soft)] focus:outline-none disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-ink-2;
 }
 @utility label {
   @apply mb-1.5 block text-[13px] font-medium text-ink-2;
 }
+/* Buttons are understated paper controls: square corners, ink outlines, and a
+   pressed state that drops the button onto the page (only translate animates). */
 @utility btn {
-  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[6px] px-3.5 text-[14px] font-medium whitespace-nowrap transition-[background-color,border-color,color,translate] duration-150 select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 fine:min-h-9;
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[2px] px-3.5 text-[14px] font-medium whitespace-nowrap transition-[translate] duration-100 select-none active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 fine:min-h-9;
 }
+/* primary: an ink outline with a marigold under-rule */
 @utility btn-primary {
-  @apply btn bg-brand text-brand-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.18),0_1px_2px_rgb(var(--shadow-color)/0.12)] hover:bg-brand-hover;
+  @apply btn border border-ink bg-surface text-ink shadow-[inset_0_-3px_0_var(--brand),0_1px_0_rgb(var(--shadow-color)/0.12)] hover:bg-brand-soft active:shadow-[inset_0_-2px_0_var(--brand)];
 }
 @utility btn-secondary {
-  @apply btn border border-line-strong bg-surface text-ink shadow-card hover:border-ink-3 hover:bg-surface-2;
+  @apply btn border border-line-strong bg-surface text-ink shadow-[0_1px_0_var(--line-strong)] hover:border-ink-3 active:shadow-none;
 }
+/* ghost: text with an ink underline on hover */
 @utility btn-ghost {
-  @apply btn text-ink-2 hover:bg-surface-2 hover:text-ink;
+  @apply btn text-ink-2 decoration-ink-3 underline-offset-4 hover:text-ink hover:underline;
 }
 @utility btn-danger {
-  @apply btn border border-danger/40 bg-surface text-danger hover:bg-danger-soft;
+  @apply btn border border-danger/50 bg-surface text-danger shadow-[0_1px_0_var(--line-strong)] hover:bg-danger-soft active:shadow-none;
 }
 @utility btn-icon {
-  @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 fine:size-8;
+  @apply inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[2px] text-ink-2 transition-[translate] duration-100 hover:bg-surface-2 hover:text-ink active:translate-y-px disabled:cursor-not-allowed disabled:opacity-40 fine:size-8;
 }
 @utility kbd {
-  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-current/30 px-1 font-sans text-[11px] leading-none font-medium opacity-80;
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] border border-current/30 px-1 font-sans text-[11px] leading-none font-medium opacity-80;
 }
 
 /* Users who ask for less motion get none. */
@@ -261,6 +321,78 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- invoice sheets: a sheet on a small stack, lifted on hover ---------- */
+.sheet-stack {
+  position: relative;
+  isolation: isolate;
+}
+.sheet-stack::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f3efe6;
+  box-shadow: 0 1px 2px rgb(var(--shadow-color) / 0.18);
+  transform: translate(5px, 6px) rotate(0.6deg);
+}
+.sheet {
+  box-shadow:
+    0 0 0 1px rgb(38 28 12 / 0.06),
+    0 2px 4px -1px rgb(var(--shadow-color) / 0.22);
+  transition: transform 220ms var(--ease-paper);
+}
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  box-shadow: 0 22px 40px -18px rgb(var(--shadow-color) / 0.45);
+  opacity: 0;
+  transition: opacity 220ms var(--ease-paper);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .sheet-stack:hover .sheet {
+    transform: translateY(-3px);
+  }
+  .sheet-stack:hover .sheet::after {
+    opacity: 1;
+  }
+}
+
+/* ---------- page turns between screens (View Transitions, where supported) ---------- */
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--turn, 1) * -28px)) perspective(1400px) rotateY(calc(var(--turn, 1) * 5deg));
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--turn, 1) * 36px)) perspective(1400px) rotateY(calc(var(--turn, 1) * -6deg));
+  }
+}
+:root[data-turn='back'] {
+  --turn: -1;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+::view-transition-group(page) {
+  animation: none;
+}
+::view-transition-old(page) {
+  animation: page-out 160ms var(--ease-stamp) both;
+  transform-origin: left center;
+}
+::view-transition-new(page) {
+  animation: page-in 260ms var(--ease-out-soft) both;
+  transform-origin: left center;
 }
 
 dialog::backdrop {
@@ -286,6 +418,13 @@ dialog::backdrop {
   }
   .no-print {
     display: none !important;
+  }
+  .sheet-stack::before,
+  .sheet::after {
+    display: none !important;
+  }
+  .sheet {
+    transform: none !important;
   }
   .print-desk {
     background: none !important;

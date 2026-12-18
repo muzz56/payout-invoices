@@ -8,6 +8,7 @@ import { copyText } from '../lib/io';
 import { navigate } from '../lib/router';
 import { Field, Icon, Menu, NumberInput, Segmented, StatusPill, toast } from '../components/ui';
 import InvoicePreview from '../components/InvoicePreview';
+import { turnPage } from '../lib/pageTurn';
 import LogoUpload from '../components/LogoUpload';
 
 function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
@@ -90,7 +91,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
   return (
     <>
       <div className="no-print mb-6">
-        <a href="#/invoices" className="-ml-2 inline-flex min-h-11 items-center fine:min-h-9 gap-1.5 rounded-[6px] px-2 text-[13px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+        <a href="#/invoices" className="-ml-2 inline-flex min-h-11 items-center fine:min-h-9 gap-1.5 rounded-[2px] px-2 text-[13px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
           <Icon name="back" className="size-4" /> Invoices
         </a>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
@@ -153,7 +154,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
         </div>
 
         {recording && invoice.status === 'sent' && (
-          <div className="mt-4 flex animate-rise flex-wrap items-end gap-3 rounded-[10px] border border-success/30 bg-success-soft/60 p-4">
+          <div className="mt-4 flex animate-rise flex-wrap items-end gap-3 rounded-[3px] border border-success/30 bg-success-soft/60 p-4">
             <Field label="Payment received on">
               {(fid) => <input id={fid} type="date" className="field w-48" value={paidOn} max={todayISO()} onChange={(e) => setPaidOn(e.target.value)} />}
             </Field>
@@ -174,7 +175,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
           </div>
         )}
         {locked && (
-          <p className="mt-4 flex items-center gap-2 rounded-[10px] border border-line bg-surface px-4 py-3 text-[13px] text-ink-2">
+          <p className="mt-4 flex items-center gap-2 rounded-[3px] border border-line bg-surface px-4 py-3 text-[13px] text-ink-2">
             <Icon name="lock" className="size-4 text-ink-3" />
             Paid invoices are locked so your records match what the brand paid. Use the menu to mark it unpaid if you need to edit.
           </p>
@@ -185,7 +186,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
       <Segmented
         label="Invoice view"
         value={tab}
-        onChange={setTab}
+        onChange={(t) => turnPage(() => setTab(t), t === 'preview' ? 'forward' : 'back')}
         className="no-print mb-4 w-full lg:hidden"
         options={[
           { value: 'edit', label: 'Edit details' },
@@ -364,7 +365,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
         </form>
 
         <div className={tab === 'edit' ? 'hidden lg:block print:block!' : ''}>
-          <div className="print-desk rounded-[14px] border border-line bg-surface-2 p-3 sm:p-6 xl:p-10 print:static">
+          <div className="print-desk rounded-[4px] border border-line bg-surface-2 p-3 sm:p-6 xl:p-10 print:static">
             <p className="no-print mb-3 flex items-center justify-between text-[12px] text-ink-3">
               <span>Live preview · US Letter</span>
               <span>Prints exactly like this</span>

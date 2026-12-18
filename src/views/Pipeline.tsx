@@ -319,29 +319,30 @@ function Column({
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const headingId = `col-${stage}`;
+  // Each stage is a file folder: a tab with the stage's colour on its edge, and the cards filed inside.
+  const folder = isOver ? 'border-brand-strong/50 bg-brand-soft' : 'border-line bg-surface-2';
   return (
-    <div
-      role="listitem"
-      aria-labelledby={headingId}
-      className={`flex min-h-72 snap-start flex-col rounded-[14px] border transition-colors duration-150 ${
-        isOver ? 'border-brand-strong/40 bg-brand-soft/60' : 'border-transparent bg-surface-2/70'
-      }`}
-    >
-      <header className="px-3 pt-3 pb-2">
-        <div className="flex items-center gap-2">
-          <span aria-hidden="true" className="size-2 rounded-full" style={{ background: STAGE_DOT[stage] }} />
-          <h2 id={headingId} className="text-[14px] font-semibold text-ink">
+    <div role="listitem" aria-labelledby={headingId} className="flex min-h-72 snap-start flex-col">
+      <header className="flex items-end gap-2">
+        <div
+          className={`relative z-[1] -mb-px flex min-w-0 items-center gap-2 rounded-t-[4px] border border-b-0 px-3 pt-2 pb-1.5 ${folder}`}
+          style={{ boxShadow: `inset 0 3px 0 ${STAGE_DOT[stage]}` }}
+        >
+          <h2 id={headingId} className="truncate text-[14px] font-semibold text-ink">
             {STAGE_LABEL[stage]}
           </h2>
           <span className="num text-[13px] text-ink-3" aria-label={`${ids.length} deals`}>
             {ids.length}
           </span>
-          <button type="button" className="btn-icon ml-auto -mr-1" onClick={onAdd} aria-label={`Add a deal to ${STAGE_LABEL[stage]}`}>
+        </div>
+      </header>
+      <div className={`flex flex-1 flex-col rounded-tr-[4px] rounded-b-[4px] border ${folder}`}>
+        <div className="flex items-center gap-2 py-1 pr-1 pl-3">
+          <Figure className="block text-[18px] leading-6 text-ink-2">{money(total, currency, { code: false, compact: total >= 100_000 })}</Figure>
+          <button type="button" className="btn-icon ml-auto" onClick={onAdd} aria-label={`Add a deal to ${STAGE_LABEL[stage]}`}>
             <Icon name="plus" />
           </button>
         </div>
-        <Figure className="mt-0.5 block text-[18px] leading-6 text-ink-2">{money(total, currency, { code: false, compact: total >= 100_000 })}</Figure>
-      </header>
       <SortableContext id={stage} items={ids} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} className="flex flex-1 flex-col gap-2 px-2 pb-2" aria-label={`${STAGE_LABEL[stage]} deals`}>
           {ids.map((id) => {
@@ -361,7 +362,7 @@ function Column({
           })}
           {!ids.length && (
             <li
-              className={`grid flex-1 place-items-center rounded-[10px] border border-dashed p-4 text-center text-[13px] leading-5 transition-colors ${
+              className={`grid flex-1 place-items-center rounded-[2px] border border-dashed p-4 text-center text-[13px] leading-5 ${
                 dragging ? 'border-brand-strong/60 text-ink-2' : 'border-line-strong text-ink-3'
               }`}
             >
@@ -370,6 +371,7 @@ function Column({
           )}
         </ul>
       </SortableContext>
+      </div>
     </div>
   );
 }
@@ -398,7 +400,7 @@ function SortableCard({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={`cursor-grab active:cursor-grabbing ${isDragging ? 'rounded-[10px] outline-2 -outline-offset-2 outline-brand-strong/50 outline-dashed [&>*]:invisible' : ''}`}
+      className={`cursor-grab active:cursor-grabbing ${isDragging ? 'rounded-[2px] outline-2 -outline-offset-2 outline-brand-strong/50 outline-dashed [&>*]:invisible' : ''}`}
       {...pointerListeners}
     >
       <CardBody
@@ -473,17 +475,17 @@ function CardBody({
 
   return (
     <article
-      className={`group relative rounded-[10px] border bg-surface p-3.5 text-[14px] transition-[border-color,box-shadow] duration-150 ${
+      className={`group index-card relative rounded-[2px] border p-3.5 text-[14px] ${
         overlay ? 'lift-shadow animate-lift border-line-strong shadow-card' : 'border-line shadow-card hover:border-line-strong'
       } ${landed ? 'land-ring' : ''}`}
     >
-      <div className="flex items-start gap-1">
-        <h3 className="min-w-0 flex-1 pt-0.5 leading-5 font-semibold text-ink [overflow-wrap:anywhere]">
+      <div className="index-card-head -mx-3.5 -mt-1 flex items-start gap-1 px-3.5 pb-1.5">
+        <h3 className="min-w-0 flex-1 pt-1.5 leading-5 font-semibold text-ink [overflow-wrap:anywhere]">
           {onEdit ? (
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-[3px] text-left decoration-line-strong underline-offset-2 hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-0 pointer-coarse:after:rounded-[10px] pointer-coarse:after:content-['']"
+              className="rounded-[3px] text-left decoration-line-strong underline-offset-2 hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-0 pointer-coarse:after:rounded-[2px] pointer-coarse:after:content-['']"
               aria-label={`Edit ${deal.brand}`}
             >
               {deal.brand}
@@ -495,7 +497,7 @@ function CardBody({
         {handle}
         {menu ?? (overlay ? <span className="size-8" /> : null)}
       </div>
-      {deal.campaign && <p className="mt-0.5 line-clamp-1 text-[13px] text-ink-2">{deal.campaign}</p>}
+      {deal.campaign && <p className="mt-2 line-clamp-1 text-[13px] text-ink-2">{deal.campaign}</p>}
 
       <div className="mt-3 flex items-baseline justify-between gap-2">
         <Figure className="text-[18px] leading-6 text-ink">{money(gross, deal.currency, { code: false })}</Figure>
@@ -512,13 +514,13 @@ function CardBody({
       {(preLive || deal.usageDays > 0 || (exclLeft !== null && exclLeft > 0)) && (
         <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] leading-5 font-medium">
           {preLive && (
-            <span className="rounded-full bg-surface-2 px-2 text-ink-2">
+            <span className="rounded-[2px] bg-surface-2 px-2 text-ink-2">
               {liveIn >= 0 ? `Live ${relativeDay(deal.dueDate, today)}` : `Was due ${relativeDay(deal.dueDate, today)}`}
             </span>
           )}
-          {deal.usageDays > 0 && <span className="rounded-full bg-info-soft px-2 text-info">Paid usage {deal.usageDays}d</span>}
+          {deal.usageDays > 0 && <span className="rounded-[2px] bg-info-soft px-2 text-info">Paid usage {deal.usageDays}d</span>}
           {exclLeft !== null && exclLeft > 0 && (
-            <span className="rounded-full bg-warning-soft px-2 text-warning" title={`Exclusive: ${deal.exclusivityCategory || 'category'}`}>
+            <span className="rounded-[2px] bg-warning-soft px-2 text-warning" title={`Exclusive: ${deal.exclusivityCategory || 'category'}`}>
               Exclusive · {exclLeft}d left
             </span>
           )}

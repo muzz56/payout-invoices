@@ -203,7 +203,7 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[16px] border border-line bg-surface p-0 text-ink shadow-pop open:animate-sheet sm:my-auto sm:w-[calc(100vw-2rem)] sm:rounded-[14px] ${
+      className={`mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-hidden rounded-t-[6px] border border-line bg-surface p-0 text-ink shadow-pop open:animate-sheet sm:my-auto sm:w-[calc(100vw-2rem)] sm:rounded-[3px] ${
         wide ? 'sm:max-w-[760px]' : 'sm:max-w-[480px]'
       }`}
     >
@@ -273,14 +273,14 @@ export function Toaster() {
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto flex max-w-[calc(100vw-2rem)] animate-rise items-center gap-3 rounded-[10px] bg-ink py-2 pr-2 pl-3.5 text-[14px] text-paper shadow-pop sm:max-w-md"
+          className="pointer-events-auto flex max-w-[calc(100vw-2rem)] animate-rise items-center gap-3 rounded-[2px] bg-ink py-2 pr-2 pl-3.5 text-[14px] text-paper shadow-pop sm:max-w-md"
         >
           <Icon name={t.tone === 'error' ? 'alert' : 'done'} className={`size-4 shrink-0 ${t.tone === 'error' ? 'text-danger-soft' : 'text-success-soft'}`} />
           <span className="min-w-0 flex-1 py-0.5">{t.text}</span>
           {t.action ? (
             <button
               type="button"
-              className="min-h-11 shrink-0 rounded-[6px] px-2.5 fine:min-h-9 text-[13px] font-semibold text-brand-soft underline-offset-2 hover:underline"
+              className="min-h-11 shrink-0 rounded-[2px] px-2.5 fine:min-h-9 text-[13px] font-semibold text-brand-soft underline-offset-2 hover:underline"
               onClick={() => {
                 t.action!.run();
                 dismiss(t.id);
@@ -297,22 +297,35 @@ export function Toaster() {
   );
 }
 
-/* ---------- status pill ---------- */
+/* ---------- status: a rubber stamp ---------- */
 
-const STATUS: Record<DerivedStatus, { label: string; cls: string; icon: IconName }> = {
-  draft: { label: 'Draft', cls: 'bg-surface-2 text-ink-2', icon: 'edit' },
-  sent: { label: 'Awaiting payment', cls: 'bg-info-soft text-info', icon: 'clock' },
-  overdue: { label: 'Overdue', cls: 'bg-danger-soft text-danger', icon: 'alert' },
-  paid: { label: 'Paid', cls: 'bg-success-soft text-success', icon: 'done' },
+const STATUS: Record<DerivedStatus, { label: string; cls: string }> = {
+  draft: { label: 'Draft', cls: 'text-ink-2' },
+  sent: { label: 'Awaiting payment', cls: 'text-info' },
+  overdue: { label: 'Overdue', cls: 'text-danger' },
+  paid: { label: 'Paid', cls: 'text-success' },
 };
+
+/**
+ * True once `value` has changed since the component mounted, so a stamp comes down
+ * when a status changes but not when a list first renders.
+ */
+export function useChangedSinceMount<T>(value: T) {
+  const first = useRef<{ v: T; changed: boolean }>({ v: value, changed: false });
+  if (!first.current.changed && !Object.is(first.current.v, value)) first.current.changed = true;
+  return first.current.changed;
+}
 
 export function StatusPill({ status, detail, compact }: { status: DerivedStatus; detail?: string; compact?: boolean }) {
   const s = STATUS[status];
+  const changed = useChangedSinceMount(status);
   return (
-    <span className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2 text-[12px] font-medium whitespace-nowrap ${s.cls}`}>
-      <Icon name={s.icon} className="size-3.5" />
-      {compact && status === 'sent' ? 'Sent' : s.label}
-      {detail && <span className="font-normal">· {detail}</span>}
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+      {/* keyed on status: a new status remounts the stamp, which plays stamp-in once */}
+      <span key={status} className={`stamp ${s.cls} ${changed ? 'animate-stamp' : ''}`}>
+        {compact && status === 'sent' ? 'Sent' : s.label}
+      </span>
+      {detail && <span className={`num text-[12px] font-medium ${s.cls}`}>{detail}</span>}
     </span>
   );
 }
@@ -331,7 +344,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 sm:mb-8">
+    <div className="letterhead-rule mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-5 sm:mb-8 sm:pb-6">
       <div className="max-w-[68ch] min-w-0">
         {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
         <h1 className="font-display text-[32px] leading-[1.1] font-semibold tracking-[-0.025em] text-ink sm:text-[40px]">{title}</h1>
@@ -407,7 +420,7 @@ export function Menu({ label, sections }: { label: string; sections: { title?: s
           role="menu"
           aria-label={label}
           onKeyDown={onKey}
-          className="absolute top-full right-0 z-40 mt-1 w-56 animate-rise rounded-[10px] border border-line bg-surface p-1 shadow-pop"
+          className="absolute top-full right-0 z-40 mt-1 w-56 animate-rise rounded-[3px] border border-line bg-surface p-1 shadow-pop"
         >
           {sections.map((g, gi) => (
             <div key={gi} role="group" aria-label={g.title} className={gi ? 'mt-1 border-t border-line pt-1' : ''}>
@@ -423,7 +436,7 @@ export function Menu({ label, sections }: { label: string; sections: { title?: s
                     btn.current?.focus();
                     it.onSelect();
                   }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[14px] outline-none hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:opacity-50 fine:min-h-8 ${
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-[2px] px-2.5 text-left text-[14px] outline-none hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:opacity-50 fine:min-h-8 ${
                     it.danger ? 'text-danger' : 'text-ink'
                   }`}
                 >
@@ -456,7 +469,7 @@ export function Segmented<T extends string | number>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`inline-flex rounded-[8px] bg-surface-2 p-0.5 ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`inline-flex border-b border-line-strong ${className}`}>
       {options.map((o) => (
         <button
           key={String(o.value)}
@@ -466,8 +479,8 @@ export function Segmented<T extends string | number>({
           aria-label={o.title}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={`inline-flex min-h-11 min-w-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 fine:min-h-8 fine:min-w-0 ${
-            value === o.value ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'
+          className={`-mb-px inline-flex min-h-11 min-w-11 flex-1 shrink-0 items-center justify-center gap-1.5 border-b-2 px-3 text-[13px] font-medium whitespace-nowrap fine:min-h-8 fine:min-w-0 ${
+            value === o.value ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:border-line-strong hover:text-ink'
           }`}
         >
           {o.label}

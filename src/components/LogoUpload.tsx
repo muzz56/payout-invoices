@@ -40,7 +40,7 @@ export default function LogoUpload({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-4">
       <div
-        className={`grid shrink-0 place-items-center overflow-hidden rounded-[10px] ${
+        className={`grid shrink-0 place-items-center overflow-hidden rounded-[3px] ${
           logo ? 'border border-line bg-white' : 'border border-dashed border-line-strong bg-paper'
         } ${compact ? 'size-12' : 'size-16'}`}
       >
