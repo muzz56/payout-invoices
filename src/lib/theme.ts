@@ -6,8 +6,9 @@ const listeners = new Set<() => void>();
 const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
 export function getPref(): ThemePref {
+  // No saved choice means dark: Payout opens dark by default.
   const v = localStorage.getItem(KEY);
-  return v === 'light' || v === 'dark' ? v : 'system';
+  return v === 'light' || v === 'system' ? v : 'dark';
 }
 
 function resolved(pref = getPref()): 'light' | 'dark' {
@@ -21,8 +22,7 @@ export function applyTheme() {
 }
 
 export function setPref(pref: ThemePref) {
-  if (pref === 'system') localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, pref);
+  localStorage.setItem(KEY, pref);
   applyTheme();
   listeners.forEach((l) => l());
 }
@@ -42,6 +42,6 @@ export function useThemePref() {
       return () => listeners.delete(cb);
     },
     getPref,
-    () => 'system' as ThemePref,
+    () => 'dark' as ThemePref,
   );
 }
