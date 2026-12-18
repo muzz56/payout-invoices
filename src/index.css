@@ -1,6 +1,46 @@
 @import '@fontsource-variable/fraunces/opsz.css';
 @import '@fontsource-variable/instrument-sans/index.css';
 @import 'tailwindcss';
+
+/* Metric-matched stand-ins for the two web fonts. The first screen is in the HTML and paints
+   before the fonts arrive; these local faces are scaled to the same widths and vertical metrics
+   (measured from the font files), so the swap to the real fonts doesn't move anything. */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  font-weight: 100 500;
+  size-adjust: 104.13%;
+  ascent-override: 93.92%;
+  descent-override: 24.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia Bold'), local('Georgia-Bold');
+  font-weight: 600 900;
+  size-adjust: 90.18%;
+  ascent-override: 108.45%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  font-weight: 100 500;
+  size-adjust: 102.06%;
+  ascent-override: 95.04%;
+  descent-override: 24.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  font-weight: 600 900;
+  size-adjust: 97.72%;
+  ascent-override: 99.26%;
+  descent-override: 25.58%;
+  line-gap-override: 0%;
+}
 /* Only the app's source makes classes; prose in the docs must not. */
 @source not '../README.md';
 @source not '../docs';
@@ -76,8 +116,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Fraunces Fallback', ui-serif, Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --color-paper: var(--paper);

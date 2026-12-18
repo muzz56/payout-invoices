@@ -48,7 +48,8 @@ const subscribe = (cb: () => void) => {
 };
 
 export function useRoute() {
-  const hash = useSyncExternalStore(subscribe, () => current);
+  // The build-time first screen is the overview, so hydration starts from an empty hash.
+  const hash = useSyncExternalStore(subscribe, () => current, () => '');
   return parseRoute(hash);
 }
 

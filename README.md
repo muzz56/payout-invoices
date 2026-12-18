@@ -55,7 +55,7 @@ Invoicing should feel like real paperwork. Fraunces headings over Instrument San
 - 44px touch targets on any touch screen, phones and tablets alike (controls only get compact with a mouse or trackpad); whole pipeline cards and overview rows are tappable.
 - `prefers-reduced-motion` turns off transitions and the lift and drop animations.
 - Motion is transform and opacity only (the lifted shadow and landing ring fade on pseudo-elements), with no blur layers, so scrolling stays at 60fps on a 4x-throttled phone CPU.
-- Lighthouse on the live site: 100 for accessibility, best practices and SEO, and 98+ for performance on mobile and desktop. The two Latin font files are preloaded; the pipeline, invoice editor and settings are split into their own chunks, preloaded when you land on them and fetched in idle time otherwise.
+- Lighthouse on the live site: 100 for accessibility, best practices and SEO, and 98+ for performance on mobile and desktop. A first visit gets the welcome screen straight from the HTML: `npm run build` renders it with React's server renderer (`scripts/prerender.mjs`), inlines the stylesheet and lets the app hydrate it in place, so it paints as soon as the page arrives, even on a slow phone connection. Returning visitors, deep links and `?demo` skip it. Until the web fonts arrive, local fallbacks scaled to the same metrics hold the layout, so the swap moves nothing. The two Latin font files are preloaded at low priority; the pipeline, invoice editor and settings are split into their own chunks, preloaded when you land on them and fetched in idle time otherwise.
 - Chart colors validated for color-vision-deficiency separation and contrast in both themes; every chart has a data table.
 
 ## Run locally

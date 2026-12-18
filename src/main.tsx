@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { useStore } from './store';
@@ -22,10 +22,15 @@ else window.addEventListener('load', addGrain, { once: true });
 
 // Render once the landing screen's code is in (index.html already preloads it), so the
 // first paint is the finished screen rather than an empty frame that fills in later.
-preloadView(parseRoute(window.location.hash).view).then(() =>
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  ),
+// A first visit arrives with the welcome screen already in the HTML (see scripts/prerender.mjs):
+// hydrate it in place so nothing repaints; otherwise render from scratch.
+const container = document.getElementById('root')!;
+const app = (
+  <StrictMode>
+    <App />
+  </StrictMode>
 );
+preloadView(parseRoute(window.location.hash).view).then(() => {
+  if (container.firstElementChild) hydrateRoot(container, app);
+  else createRoot(container).render(app);
+});

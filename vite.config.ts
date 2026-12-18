@@ -9,9 +9,9 @@ function afterViewport(html: string, tags: string[]) {
   return html.replace(VIEWPORT, (m) => [m, ...tags].join('\n    '));
 }
 
-// The two Latin font files every screen paints with. Preloading them lets the
-// browser fetch them alongside the CSS instead of after it, so text renders in
-// the right face on first paint instead of swapping (and shifting) later.
+// The two Latin font files every screen paints with, preloaded so they start with the page.
+// Low priority: the app's script matters more for first paint, and until the fonts arrive the
+// metric-matched fallbacks in index.css hold the same layout, so the swap doesn't shift anything.
 const CRITICAL_FONTS = [/instrument-sans-latin-wght-normal-.*\.woff2$/, /fraunces-latin-opsz-normal-.*\.woff2$/];
 
 function preloadFonts(): Plugin {
@@ -26,7 +26,7 @@ function preloadFonts(): Plugin {
       order: 'post',
       handler(html, ctx) {
         const files = Object.keys(ctx.bundle ?? {}).filter((f) => CRITICAL_FONTS.some((re) => re.test(f)));
-        const tags = files.map((f) => `<link rel="preload" href="${base}${f}" as="font" type="font/woff2" crossorigin />`);
+        const tags = files.map((f) => `<link rel="preload" href="${base}${f}" as="font" type="font/woff2" crossorigin fetchpriority="low" />`);
         return afterViewport(html, tags);
       },
     },
