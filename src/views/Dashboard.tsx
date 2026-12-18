@@ -127,7 +127,7 @@ export default function Dashboard() {
       amount: invoiceTotals(inv).total,
       currency: inv.currency,
       action: (
-        <button type="button" className="btn-secondary min-h-9 px-2.5 text-[13px] sm:min-h-8" onClick={() => remind(inv)} aria-label={`Copy a reminder for ${inv.billToName}`}>
+        <button type="button" className="btn-secondary relative min-h-11 px-2.5 text-[13px] fine:min-h-8" onClick={() => remind(inv)} aria-label={`Copy a reminder for ${inv.billToName}`}>
           <Icon name="copy" className="size-3.5" /> Reminder
         </button>
       ),
@@ -162,9 +162,9 @@ export default function Dashboard() {
       action: (
         <button
           type="button"
-          className="btn-secondary min-h-9 px-2.5 text-[13px] sm:min-h-8"
+          className="btn-secondary relative min-h-11 px-2.5 text-[13px] fine:min-h-8"
           onClick={() => navigate(`invoices/${useStore.getState().createInvoice(d.id).id}`)}
-          aria-label={`Create an invoice for ${d.brand}`}
+          aria-label={`Create invoice for ${d.brand}`}
         >
           Create invoice
         </button>
@@ -240,8 +240,8 @@ export default function Dashboard() {
               role="img"
               aria-label={`Of ${fmt(earned + outstanding)} invoiced: ${fmt(earned)} paid, ${fmt(outstanding)} outstanding`}
             >
-              <div className="transition-[width] duration-200" style={{ width: `${(earned / (earned + outstanding)) * 100}%`, background: SERIES.paid }} />
-              <div className="transition-[width] duration-200" style={{ width: `${(outstanding / (earned + outstanding)) * 100}%`, background: SERIES.outstanding }} />
+              <div style={{ width: `${(earned / (earned + outstanding)) * 100}%`, background: SERIES.paid }} />
+              <div style={{ width: `${(outstanding / (earned + outstanding)) * 100}%`, background: SERIES.outstanding }} />
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-2 text-[12px] text-ink-2">
               <span className="flex items-center gap-1.5">
@@ -268,10 +268,10 @@ export default function Dashboard() {
           {attention.length ? (
             <ul className="-mx-2 divide-y divide-line">
               {attention.slice(0, 7).map((a) => (
-                <li key={a.key} className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3">
+                <li key={a.key} className="relative grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-2 py-3">
                   <div className="min-w-0">
                     {a.href ? (
-                      <a href={a.href} className="block truncate text-[15px] font-medium text-ink hover:underline">
+                      <a href={a.href} className="block truncate text-[15px] font-medium text-ink after:absolute after:inset-0 after:content-[''] hover:underline">
                         {a.name}
                       </a>
                     ) : (

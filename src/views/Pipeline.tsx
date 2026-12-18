@@ -320,7 +320,7 @@ function Column({
   const { setNodeRef, isOver } = useDroppable({ id: stage });
   const headingId = `col-${stage}`;
   return (
-    <section
+    <div
       role="listitem"
       aria-labelledby={headingId}
       className={`flex min-h-72 snap-start flex-col rounded-[14px] border transition-colors duration-150 ${
@@ -370,7 +370,7 @@ function Column({
           )}
         </ul>
       </SortableContext>
-    </section>
+    </div>
   );
 }
 
@@ -473,9 +473,9 @@ function CardBody({
 
   return (
     <article
-      className={`group rounded-[10px] border bg-surface p-3.5 text-[14px] transition-[border-color,box-shadow] duration-150 ${
-        overlay ? 'animate-lift border-line-strong shadow-card' : 'border-line shadow-card hover:border-line-strong'
-      } ${landed ? 'animate-land' : ''}`}
+      className={`group relative rounded-[10px] border bg-surface p-3.5 text-[14px] transition-[border-color,box-shadow] duration-150 ${
+        overlay ? 'lift-shadow animate-lift border-line-strong shadow-card' : 'border-line shadow-card hover:border-line-strong'
+      } ${landed ? 'land-ring' : ''}`}
     >
       <div className="flex items-start gap-1">
         <h3 className="min-w-0 flex-1 pt-0.5 leading-5 font-semibold text-ink [overflow-wrap:anywhere]">
@@ -483,7 +483,7 @@ function CardBody({
             <button
               type="button"
               onClick={onEdit}
-              className="rounded-[3px] text-left decoration-line-strong underline-offset-2 hover:underline"
+              className="rounded-[3px] text-left decoration-line-strong underline-offset-2 hover:underline pointer-coarse:after:absolute pointer-coarse:after:inset-0 pointer-coarse:after:rounded-[10px] pointer-coarse:after:content-['']"
               aria-label={`Edit ${deal.brand}`}
             >
               {deal.brand}
@@ -528,10 +528,12 @@ function CardBody({
       {invoice && status && !overlay && (
         <a
           href={`#/invoices/${invoice.id}`}
-          className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-2.5 text-[12px] text-ink-2 hover:text-ink"
-          aria-label={`Invoice ${invoice.number}: ${status}`}
+          className="relative mt-3 flex min-h-11 items-center justify-between gap-2 border-t border-line pt-2.5 text-[12px] text-ink-2 hover:text-ink fine:min-h-0"
         >
-          <span className="num">{invoice.number}</span>
+          <span className="num">
+            <span className="sr-only">Invoice </span>
+            {invoice.number}
+          </span>
           <StatusPill status={status} compact detail={status === 'overdue' ? `${daysOverdue(invoice, today)}d` : undefined} />
         </a>
       )}

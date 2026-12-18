@@ -280,7 +280,7 @@ export function Toaster() {
           {t.action ? (
             <button
               type="button"
-              className="min-h-9 shrink-0 rounded-[6px] px-2.5 text-[13px] font-semibold text-brand-soft underline-offset-2 hover:underline"
+              className="min-h-11 shrink-0 rounded-[6px] px-2.5 fine:min-h-9 text-[13px] font-semibold text-brand-soft underline-offset-2 hover:underline"
               onClick={() => {
                 t.action!.run();
                 dismiss(t.id);
@@ -423,7 +423,7 @@ export function Menu({ label, sections }: { label: string; sections: { title?: s
                     btn.current?.focus();
                     it.onSelect();
                   }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[14px] outline-none hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:opacity-50 sm:min-h-8 ${
+                  className={`flex min-h-11 w-full items-center gap-2.5 rounded-[6px] px-2.5 text-left text-[14px] outline-none hover:bg-surface-2 focus-visible:bg-surface-2 disabled:cursor-default disabled:opacity-50 fine:min-h-8 ${
                     it.danger ? 'text-danger' : 'text-ink'
                   }`}
                 >
@@ -466,7 +466,7 @@ export function Segmented<T extends string | number>({
           aria-label={o.title}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={`inline-flex min-h-10 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 sm:min-h-8 ${
+          className={`inline-flex min-h-11 min-w-11 flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[6px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 fine:min-h-8 fine:min-w-0 ${
             value === o.value ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'
           }`}
         >

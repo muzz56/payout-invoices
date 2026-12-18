@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useRoute, type Route } from './lib/router';
 import { useStore } from './store';
 import { derivedStatus } from './lib/calc';
 import { todayISO } from './lib/format';
 import { Icon, ThemeSwitch, Toaster, Wordmark, type IconName } from './components/ui';
 import Dashboard from './views/Dashboard';
-import Pipeline from './views/Pipeline';
 import Invoices from './views/Invoices';
-import InvoiceEditor from './views/InvoiceEditor';
-import Settings from './views/Settings';
+import { InvoiceEditor, Pipeline, Settings, prefetchViews } from './lib/views';
 
 const NAV: { href: string; label: string; short: string; icon: IconName; match: Route['view'][] }[] = [
   { href: '#/', label: 'Overview', short: 'Overview', icon: 'overview', match: ['dashboard'] },
@@ -43,6 +41,8 @@ export default function App() {
   const first = useRef(true);
   const counts = useCounts();
 
+  useEffect(prefetchViews, []);
+
   // On route change: update the tab title and move focus to the page for screen-reader users.
   useEffect(() => {
     document.title = `${TITLES[route.view]} · Payout`;
@@ -73,7 +73,7 @@ export default function App() {
           e.preventDefault();
           mainRef.current?.focus();
         }}
-        className="no-print sr-only z-50 rounded-[6px] bg-ink px-3 py-2 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="no-print sr-only z-50 rounded-[6px] bg-ink px-4 text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:inline-flex focus:min-h-11 focus:items-center"
       >
         Skip to content
       </a>
@@ -125,9 +125,9 @@ export default function App() {
 
       <div className="flex min-h-dvh min-w-0 flex-col">
         {/* tablet / phone top bar */}
-        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur-md lg:hidden">
+        <header className="no-print sticky top-0 z-30 border-b border-line bg-paper lg:hidden">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6">
-            <a href="#/" className="rounded-[6px]" aria-label="Payout overview">
+            <a href="#/" className="-my-1.5 flex min-h-11 items-center rounded-[6px]" aria-label="Payout overview">
               <Wordmark />
             </a>
             <nav aria-label="Main" className="ml-auto hidden sm:block">
@@ -165,11 +165,13 @@ export default function App() {
           tabIndex={-1}
           className="mx-auto w-full max-w-[1320px] flex-1 px-4 pt-6 pb-28 outline-none sm:px-6 sm:pt-8 lg:px-10 lg:pt-10 lg:pb-16 print:max-w-none print:p-0"
         >
-          {route.view === 'dashboard' && <Dashboard />}
-          {route.view === 'pipeline' && <Pipeline />}
-          {route.view === 'invoices' && <Invoices />}
-          {route.view === 'invoice' && <InvoiceEditor id={route.id} />}
-          {route.view === 'settings' && <Settings />}
+          <Suspense fallback={null}>
+            {route.view === 'dashboard' && <Dashboard />}
+            {route.view === 'pipeline' && <Pipeline />}
+            {route.view === 'invoices' && <Invoices />}
+            {route.view === 'invoice' && <InvoiceEditor id={route.id} />}
+            {route.view === 'settings' && <Settings />}
+          </Suspense>
         </main>
 
         <footer className="no-print mx-auto mb-24 w-full max-w-[1320px] px-4 pb-6 text-[12px] text-ink-3 sm:mb-0 sm:px-6 lg:hidden">
@@ -183,7 +185,7 @@ export default function App() {
       {/* phone tab bar */}
       <nav
         aria-label="Main"
-        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         <ul className="grid grid-cols-4">
           {NAV.map((n) => {

@@ -225,9 +225,14 @@ export default function Invoices() {
                   >
                     {inv.billToName || 'No client yet'}
                   </a>
-                  <p className="num mt-0.5 truncate text-[13px] text-ink-3">
+                  <p className="num mt-0.5 text-[13px] [overflow-wrap:anywhere] text-ink-3">
                     {inv.number}
-                    {inv.poNumber ? ` · PO ${inv.poNumber}` : ''}
+                    {inv.poNumber && (
+                      <>
+                        {' · '}
+                        <span className="inline-block max-w-full">PO {inv.poNumber}</span>
+                      </>
+                    )}
                   </p>
                 </div>
                 <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:order-none lg:col-span-1">
@@ -242,16 +247,16 @@ export default function Invoices() {
                 <div className="relative z-10 order-4 col-span-2 flex flex-wrap items-center gap-1.5 empty:hidden lg:order-none lg:empty:flex lg:col-span-1 lg:w-[212px] lg:justify-end">
                   {inv.status === 'sent' && (
                     <>
-                      <button type="button" className="btn-secondary min-h-9 px-3 text-[13px]" onClick={() => remind(inv)} aria-label={`Copy a payment reminder for ${inv.number}`}>
+                      <button type="button" className="btn-secondary min-h-11 px-3 text-[13px] fine:min-h-9" onClick={() => remind(inv)} aria-label={`Copy a payment reminder for ${inv.number}`}>
                         <Icon name="copy" className="size-3.5" /> Reminder
                       </button>
-                      <button type="button" className="btn-secondary min-h-9 px-3 text-[13px]" onClick={() => pay(inv)} aria-label={`Mark ${inv.number} as paid today`}>
+                      <button type="button" className="btn-secondary min-h-11 px-3 text-[13px] fine:min-h-9" onClick={() => pay(inv)} aria-label={`Mark ${inv.number} as paid today`}>
                         <Icon name="check" className="size-3.5" /> Paid
                       </button>
                     </>
                   )}
                   {inv.status === 'draft' && (
-                    <a href={`#/invoices/${inv.id}`} className="btn-secondary min-h-9 px-3 text-[13px]" aria-label={`Finish ${inv.number}`}>
+                    <a href={`#/invoices/${inv.id}`} className="btn-secondary min-h-11 px-3 text-[13px] fine:min-h-9" aria-label={`Finish ${inv.number}`}>
                       <Icon name="edit" className="size-3.5" /> Finish
                     </a>
                   )}

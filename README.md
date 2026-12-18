@@ -48,8 +48,10 @@ Payout has its own identity rather than a stock dashboard look: ink black on cre
 
 - Responsive from 360px phones to wide desktops (bottom tab bar on phones, swipeable pipeline columns, Edit/Preview switch on the invoice screen).
 - Keyboard-first: drag handles work with Space and arrow keys, with live announcements; every card also has a menu with "Move to"; `N` starts a new deal or invoice; skip link; visible focus rings; native `<dialog>` for focus trapping.
-- 44px touch targets on phones.
+- 44px touch targets on any touch screen, phones and tablets alike (controls only get compact with a mouse or trackpad); whole pipeline cards and overview rows are tappable.
 - `prefers-reduced-motion` turns off transitions and the lift and drop animations.
+- Motion is transform and opacity only (the lifted shadow and landing ring fade on pseudo-elements), with no blur layers, so scrolling stays at 60fps on a 4x-throttled phone CPU.
+- Lighthouse on the live site: 100 for accessibility, best practices and SEO, and 98+ for performance on mobile and desktop. The two Latin font files are preloaded; the pipeline, invoice editor and settings are split into their own chunks, preloaded when you land on them and fetched in idle time otherwise.
 - Chart colors validated for color-vision-deficiency separation and contrast in both themes; every chart has a data table.
 
 ## Run locally

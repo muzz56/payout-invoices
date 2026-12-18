@@ -96,7 +96,7 @@ export function ChartCard({
       </div>
       <div className="flex-1">{children}</div>
       <details className="group mt-4 border-t border-line pt-3 text-[12px] text-ink-2">
-        <summary className="inline-flex min-h-8 cursor-pointer items-center rounded-[4px] font-medium text-ink-2 select-none hover:text-ink">View as table</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer fine:min-h-8 items-center rounded-[4px] font-medium text-ink-2 select-none hover:text-ink">View as table</summary>
         <div className="mt-2 max-h-56 overflow-auto">
           <table className="num w-full text-left">
             <thead className="text-ink-3">

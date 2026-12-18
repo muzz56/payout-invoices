@@ -90,7 +90,7 @@ export default function InvoiceEditor({ id }: { id: string }) {
   return (
     <>
       <div className="no-print mb-6">
-        <a href="#/invoices" className="-ml-2 inline-flex min-h-9 items-center gap-1.5 rounded-[6px] px-2 text-[13px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
+        <a href="#/invoices" className="-ml-2 inline-flex min-h-11 items-center fine:min-h-9 gap-1.5 rounded-[6px] px-2 text-[13px] font-medium text-ink-2 hover:bg-surface-2 hover:text-ink">
           <Icon name="back" className="size-4" /> Invoices
         </a>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">

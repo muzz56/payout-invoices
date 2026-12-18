@@ -7,7 +7,7 @@ export type Route =
   | { view: 'invoice'; id: string }
   | { view: 'settings' };
 
-function parse(hash: string): Route {
+export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (parts[0]) {
     case 'pipeline':
@@ -28,7 +28,7 @@ const subscribe = (cb: () => void) => {
 
 export function useRoute() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
-  return parse(hash);
+  return parseRoute(hash);
 }
 
 export function navigate(path: string) {
