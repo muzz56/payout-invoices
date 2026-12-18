@@ -378,12 +378,11 @@
 :root[data-turn='back'] {
   --turn: -1;
 }
-::view-transition-group(root),
+/* Only the page turns. The app chrome swaps in place, and the UA's default group and cross-fade
+   keyframes (which animate width, height and mix-blend-mode) are switched off. */
+::view-transition-group(*),
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-::view-transition-group(page) {
   animation: none;
 }
 ::view-transition-old(page) {
