@@ -51,8 +51,8 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
             </p>
             <div style={{ color: C.ink2 }}>
               {profile.business && profile.name && <p>{profile.name}</p>}
-              {profile.address && <p className="whitespace-pre-line">{profile.address}</p>}
-              {profile.email && <p>{profile.email}</p>}
+              {profile.address && <p className="whitespace-pre-line [overflow-wrap:anywhere]">{profile.address}</p>}
+              {profile.email && <p className="[overflow-wrap:anywhere]">{profile.email}</p>}
               {profile.taxId && <p>{profile.taxId}</p>}
             </div>
           </div>
@@ -72,7 +72,7 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
               {invoice.billToName || 'Client name'}
             </p>
             <div style={{ color: C.ink2 }}>
-              {invoice.billToAddress && <p className="whitespace-pre-line">{invoice.billToAddress}</p>}
+              {invoice.billToAddress && <p className="whitespace-pre-line [overflow-wrap:anywhere]">{invoice.billToAddress}</p>}
               {invoice.billToEmail && <p className="[overflow-wrap:anywhere]">{invoice.billToEmail}</p>}
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
         <section className="mt-10 grid gap-6 @md:mt-auto @md:grid-cols-2 @md:gap-10 @md:pt-10">
           <div>
             <Label>How to pay</Label>
-            <p className="whitespace-pre-line" style={{ color: profile.paymentInstructions ? C.ink : C.ink3 }}>
+            <p className="whitespace-pre-line [overflow-wrap:anywhere]" style={{ color: profile.paymentInstructions ? C.ink : C.ink3 }}>
               {profile.paymentInstructions || 'Add your payment details in Settings.'}
             </p>
             <p className="mt-1.5" style={{ color: C.ink2 }}>
@@ -218,7 +218,7 @@ export default function InvoicePreview({ invoice, profile }: { invoice: Invoice;
               Due within {invoice.terms} days of the issue date ({formatDate(due)}). {profile.invoiceTerms}
             </p>
             {invoice.notes && (
-              <p className="mt-2 whitespace-pre-line" style={{ color: C.ink }}>
+              <p className="mt-2 whitespace-pre-line [overflow-wrap:anywhere]" style={{ color: C.ink }}>
                 {invoice.notes}
               </p>
             )}

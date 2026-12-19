@@ -274,6 +274,8 @@ export function HBars({
   const row = 32;
   const labelW = Math.min(132, Math.max(84, width * 0.32));
   const valueW = 64;
+  // Labels sit to the left of the bars, right-aligned; cut long names so they never run past the panel.
+  const maxChars = Math.max(6, Math.floor((labelW - 12) / 6.6));
   const m = { top: reference ? 18 : 4, bottom: 4 };
   const w = Math.max(0, width - labelW - valueW);
   const h = data.length * row;
@@ -311,7 +313,7 @@ export function HBars({
                 >
                   <rect x={-labelW} y={0} width={width} height={row} fill="transparent" className="group-hover:fill-surface-2 group-focus:fill-surface-2" />
                   <text x={-10} y={row / 2} dy="0.32em" textAnchor="end" className="fill-ink-2 text-[12px]">
-                    {d.label.length > 18 ? `${d.label.slice(0, 17)}…` : d.label}
+                    {d.label.length > maxChars ? `${d.label.slice(0, maxChars - 1).trimEnd()}…` : d.label}
                   </text>
                   <path d={barPath(0, 7, Math.max(2, x(d.value)), row - 14, 4, true)} fill={color} />
                   <text x={x(d.value) + 6} y={row / 2} dy="0.32em" className="num fill-ink text-[12px] font-medium">

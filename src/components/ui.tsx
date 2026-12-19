@@ -479,7 +479,7 @@ export function Segmented<T extends string | number>({
           aria-label={o.title}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={`-mb-px inline-flex min-h-11 min-w-11 flex-1 shrink-0 items-center justify-center gap-1.5 border-b-2 px-3 text-[13px] font-medium whitespace-nowrap fine:min-h-8 fine:min-w-0 ${
+          className={`-mb-px inline-flex min-h-11 min-w-11 flex-auto shrink-0 items-center justify-center gap-1.5 border-b-2 px-3 text-[13px] font-medium whitespace-nowrap fine:min-h-8 fine:min-w-0 ${
             value === o.value ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:border-line-strong hover:text-ink'
           }`}
         >

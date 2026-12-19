@@ -148,7 +148,7 @@ export default function Invoices() {
       />
 
       <section aria-label="Totals" className="panel mb-6 overflow-hidden">
-        <dl className="grid grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 xl:grid-cols-4">
           {[
             { label: 'Unpaid', value: money(sum(open), R, { code: false }), note: `${plural(open.length, 'invoice')} sent, not yet paid` },
             {
@@ -171,11 +171,11 @@ export default function Invoices() {
           ].map((s, i) => (
             <div
               key={s.label}
-              className={`p-4 sm:p-5 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+              className={`@container p-4 sm:p-5 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line xl:border-t-0' : ''} ${i === 2 ? 'xl:border-l' : ''}`}
             >
               <dt className="eyebrow">{s.label}</dt>
               <dd className="mt-2">
-                <Figure className="block text-[22px] leading-none sm:text-[28px]">{s.value}</Figure>
+                <Figure className="block text-[length:clamp(18px,17cqi,28px)] leading-none whitespace-nowrap">{s.value}</Figure>
                 <span className="mt-2 block text-[13px] leading-[18px] text-ink-2">{s.note}</span>
               </dd>
             </div>
@@ -203,7 +203,7 @@ export default function Invoices() {
       ) : (
         <div className="panel overflow-hidden">
           {/* column heads, desktop only */}
-          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] gap-4 border-b border-line px-5 py-2.5 lg:grid">
+          <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] gap-4 border-b border-line px-5 py-2.5 xl:grid">
             <span className="eyebrow">Client</span>
             <span className="eyebrow">Status</span>
             <span className="eyebrow">Issued</span>
@@ -214,11 +214,11 @@ export default function Invoices() {
             {visible.map(({ inv, status, total }) => (
               <li
                 key={inv.id}
-                className={`group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-150 hover:bg-paper sm:px-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] lg:py-3.5 ${
+                className={`group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors duration-150 hover:bg-paper sm:px-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1.3fr)_9rem_8.5rem_minmax(0,auto)] xl:py-3.5 ${
                   status === 'overdue' ? 'shadow-[inset_3px_0_0_var(--danger)]' : ''
                 }`}
               >
-                <div className="order-1 min-w-0 lg:order-none">
+                <div className="order-1 min-w-0 xl:order-none">
                   <a
                     href={`#/invoices/${inv.id}`}
                     className="block truncate text-[15px] font-semibold text-ink after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
@@ -235,16 +235,16 @@ export default function Invoices() {
                     )}
                   </p>
                 </div>
-                <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:order-none lg:col-span-1">
+                <div className="order-3 col-span-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 xl:order-none xl:col-span-1">
                   <StatusPill status={status} compact />
                   <span className={`text-[13px] ${status === 'overdue' ? 'font-medium text-danger' : 'text-ink-2'}`}>{whenText(inv, status, today)}</span>
                 </div>
-                <p className="num hidden text-[13px] text-ink-2 lg:block">{formatDate(inv.issueDate)}</p>
-                <p className="order-2 text-right lg:order-none">
+                <p className="num hidden text-[13px] text-ink-2 xl:block">{formatDate(inv.issueDate)}</p>
+                <p className="order-2 text-right xl:order-none">
                   <Figure className="text-[17px]">{money(total, inv.currency, { code: false })}</Figure>
                   <span className="num ml-1 text-[11px] text-ink-3">{inv.currency}</span>
                 </p>
-                <div className="relative z-10 order-4 col-span-2 flex flex-wrap items-center gap-1.5 empty:hidden lg:order-none lg:empty:flex lg:col-span-1 lg:w-[212px] lg:justify-end">
+                <div className="relative z-10 order-4 col-span-2 flex flex-wrap items-center gap-1.5 empty:hidden xl:order-none xl:empty:flex xl:col-span-1 xl:w-[212px] xl:justify-end">
                   {inv.status === 'sent' && (
                     <>
                       <button type="button" className="btn-secondary min-h-11 px-3 text-[13px] fine:min-h-9" onClick={() => remind(inv)} aria-label={`Copy a payment reminder for ${inv.number}`}>

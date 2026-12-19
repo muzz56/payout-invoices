@@ -190,7 +190,7 @@ export default function Dashboard() {
 
       {/* ledger strip */}
       <section aria-label="Key figures" className="panel overflow-hidden">
-        <dl className="grid grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 xl:grid-cols-4">
           {[
             {
               label: 'Earned · last 12 months',
@@ -221,11 +221,11 @@ export default function Dashboard() {
           ].map((s, i) => (
             <div
               key={s.label}
-              className={`p-4 sm:p-6 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}
+              className={`@container p-4 sm:p-6 ${i % 2 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line xl:border-t-0' : ''} ${i === 2 ? 'xl:border-l' : ''}`}
             >
               <dt className="eyebrow">{s.label}</dt>
               <dd className="mt-2">
-                <Figure className="block text-[24px] leading-none sm:text-[34px]">{s.value}</Figure>
+                <Figure className="block text-[length:clamp(18px,17cqi,34px)] leading-none whitespace-nowrap">{s.value}</Figure>
                 <span className="mt-2 block text-[13px] leading-[18px] text-ink-2">{s.note}</span>
               </dd>
             </div>
@@ -255,8 +255,8 @@ export default function Dashboard() {
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <section className="panel p-5 sm:p-6 lg:col-span-5" aria-labelledby="attention">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 xl:grid-cols-12">
+        <section className="panel p-5 sm:p-6 lg:col-span-2 xl:col-span-5" aria-labelledby="attention">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 id="attention" className="text-[15px] font-semibold text-ink">
               Needs your attention
@@ -297,7 +297,7 @@ export default function Dashboard() {
         </section>
 
         <ChartCard
-          className="lg:col-span-7"
+          className="lg:col-span-2 xl:col-span-7"
           title="Invoiced by month"
           subtitle="Last 12 months, by invoice date"
           legend={[
@@ -319,7 +319,7 @@ export default function Dashboard() {
         </ChartCard>
 
         <ChartCard
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="Revenue by brand"
           subtitle="Everything invoiced, paid or not"
           table={{ head: ['Brand', 'Invoiced'], rows: stats.byBrand.map((d) => [d.label, fmt(d.value)]) }}
@@ -343,7 +343,7 @@ export default function Dashboard() {
         </ChartCard>
 
         <ChartCard
-          className="lg:col-span-6"
+          className="xl:col-span-6"
           title="Days to get paid, by brand"
           subtitle="Invoice date to payment. The dashed line is your average."
           table={{ head: ['Brand', 'Avg days', 'Paid invoices'], rows: stats.daysByBrand.map((d) => [d.label, d.value, d.note]) }}
